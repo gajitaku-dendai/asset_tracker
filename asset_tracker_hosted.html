@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>資産管理</title>
+<style>
+:root{--bg:#f5f4f0;--surf:#fff;--surf2:#f8f7f3;--bdr:#e5e4df;--txt:#1a1a18;--muted:#787874;--accent:#3b6ff5;--grn:#179466;--red:#d94040;--amber:#c47c14;--r:12px;--rs:7px}
+@media(prefers-color-scheme:dark){:root{--bg:#111110;--surf:#1c1c1a;--surf2:#242422;--bdr:#2c2c29;--txt:#eeecea;--muted:#888884}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.5;min-height:100vh;padding-bottom:70px}
+.nav{background:var(--surf);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 12px;position:sticky;top:0;z-index:50;overflow-x:auto;white-space:nowrap}
+.brand{font-size:14px;font-weight:600;padding:13px 8px 13px 0;white-space:nowrap}
+.nbtn{padding:13px 9px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;touch-action:manipulation}
+.nbtn.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+.page{display:none;padding:14px;max-width:880px;margin:0 auto}
+.page.on{display:block}
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+@media(min-width:560px){.metrics{grid-template-columns:repeat(4,1fr)}}
+.met{background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:11px 13px}
+.met-l{font-size:11px;color:var(--muted);margin-bottom:2px}
+.met-v{font-size:19px;font-weight:500}
+.met-s{font-size:11px;color:var(--muted);margin-top:2px}
+.up{color:var(--grn)}.dn{color:var(--red)}
+.chart-wrap{position:relative;width:100%}
+.ctabs{display:flex;gap:0;margin-bottom:10px;border-bottom:1px solid var(--bdr);overflow-x:auto}
+.ctab{padding:8px 12px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;touch-action:manipulation}
+.ctab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.rpills{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.rpill{padding:4px 13px;font-size:12px;border:1px solid var(--bdr);border-radius:99px;background:none;cursor:pointer;color:var(--muted);touch-action:manipulation}
+.rpill.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip{padding:4px 11px;font-size:12px;border:1px solid var(--bdr);border-radius:99px;background:none;cursor:pointer;color:var(--muted);touch-action:manipulation}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip-grp{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;width:100%;margin:8px 0 2px}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12px;color:var(--muted)}
+.ld{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:3px;vertical-align:middle}
+.rec-table{width:100%;border-collapse:collapse;font-size:13px}
+.rec-table th{text-align:left;padding:8px 9px;border-bottom:2px solid var(--bdr);font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.rec-table td{padding:9px 9px;border-bottom:1px solid var(--bdr)}
+.rec-table .dr{cursor:pointer}
+.rec-table .dr:active td{background:var(--surf2)}
+.detail-row td{background:var(--surf2)!important;padding:0!important}
+.detail-inner{padding:12px 14px}
+.d-actions{display:flex;gap:8px;margin-bottom:12px}
+.d-section{margin-bottom:10px}
+.d-cat{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.d-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 20px}
+.d-item{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--bdr)}
+.d-item:last-child{border-bottom:none}
+.d-val{font-weight:500;display:flex;align-items:center;gap:5px}
+.d-gain{font-size:11px}
+.no-detail{font-size:12px;color:var(--muted);padding:12px 14px}
+.lbadge{font-size:10px;padding:2px 7px;border-radius:99px;margin-left:4px;vertical-align:middle}
+.lb-legacy{background:var(--surf2);border:1px solid var(--bdr);color:var(--muted)}
+.lb-inv{background:#e8f0fe;color:#2a5dc0}
+@media(prefers-color-scheme:dark){.lb-inv{background:#1a2f5a;color:#7baeff}}
+.fs-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 0;border-bottom:1px solid var(--bdr);margin-bottom:2px}
+.frow{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--bdr)}
+.frow:last-child{border-bottom:none}
+.flabel{flex:1;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finput,.fgain{padding:7px 8px;border:1px solid var(--bdr);border-radius:var(--rs);background:var(--bg);color:var(--txt);font-size:15px;text-align:right;-webkit-appearance:none}
+.finput{width:115px}.fgain{width:85px}
+@media(max-width:400px){.finput{width:95px}.fgain{width:72px}}
+.finput:focus,.fgain:focus{outline:none;border-color:var(--accent)}
+.ss{background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:10px 12px;margin-bottom:8px}
+.ss-title{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.srow{display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.srow:last-child{margin-bottom:0}
+.sname{flex:1;min-width:0;padding:7px 8px;border:1px solid var(--bdr);border-radius:var(--rs);background:var(--bg);color:var(--txt);font-size:14px}
+.btn{padding:9px 16px;border-radius:var(--rs);border:1px solid var(--bdr);cursor:pointer;font-size:13px;background:var(--surf);color:var(--txt);touch-action:manipulation;white-space:nowrap}
+.btn:active{opacity:.7}
+.btn-p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-danger{color:var(--red);border-color:var(--red)}
+.btn-lnk{background:none;border:none;cursor:pointer;color:var(--accent);font-size:12px;padding:0;touch-action:manipulation}
+.btn-del{background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;padding:2px 6px;line-height:1;touch-action:manipulation}
+.btn-del:active{color:var(--red)}
+.acc-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bdr)}
+.acc-item:last-child{border-bottom:none}
+.add-row{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.add-row input,.add-row select{padding:7px 8px;border:1px solid var(--bdr);border-radius:var(--rs);background:var(--bg);color:var(--txt);font-size:13px;-webkit-appearance:none}
+input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--bdr);border-radius:var(--rs);background:var(--bg);color:var(--txt);font-size:14px;-webkit-appearance:none}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sec-h h3{font-size:13px;font-weight:500;color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a18;color:#fff;padding:10px 20px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:200;white-space:nowrap;max-width:90%}
+.toast.show{opacity:1}
+.tn{font-variant-numeric:tabular-nums}
+.netbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.netbar-label{font-size:13px;color:var(--muted)}
+.netbar-hint{font-size:11px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--bdr);border-radius:99px;overflow:hidden;background:var(--surf)}
+.seg-btn{padding:5px 16px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--muted);touch-action:manipulation}
+.seg-btn.on{background:var(--accent);color:#fff;font-weight:500}
+.warn{font-size:12px;color:var(--amber)}
+.hint{font-size:12px;color:var(--muted);margin-bottom:10px}
+.alloc-bar{display:flex;height:28px;border-radius:6px;overflow:hidden;margin:10px 0}
+.alloc-seg{height:100%}
+.alloc-leg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;margin-top:8px}
+.alloc-leg-item{display:flex;align-items:center;gap:5px}
+.gain-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:13px}
+.gain-row:last-child{border-bottom:none}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}
+.modal{background:var(--surf);border-radius:var(--r);padding:18px;max-width:420px;width:100%;max-height:86vh;overflow-y:auto}
+.modal h3{font-size:15px;margin-bottom:14px}
+.bottomnav{display:none}
+@media(max-width:559px){
+  .nav{display:none}
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surf);border-top:1px solid var(--bdr);z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+  .bnb{flex:1;border:none;background:none;color:var(--muted);font-size:10px;padding:7px 0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:manipulation}
+  .bnb .ic{font-size:17px;line-height:1}
+  .bnb.on{color:var(--accent);font-weight:600}
+}
+.spark{display:block;margin-top:5px;width:100%;height:24px;opacity:.85}
+.goalbar{height:8px;border-radius:99px;background:var(--surf2);border:1px solid var(--bdr);overflow:hidden;margin:7px 0 6px}
+.goalfill{height:100%;background:linear-gradient(90deg,var(--accent),#7a5af8);border-radius:99px;transition:width .4s}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand">💰 資産管理</div>
+  <button class="nbtn on" data-nav="dash" onclick="nav('dash')">ダッシュ</button>
+  <button class="nbtn" data-nav="recs" onclick="nav('recs')">記録一覧</button>
+  <button class="nbtn" data-nav="add" onclick="nav('add')">記録追加</button>
+  <button class="nbtn" data-nav="cc" onclick="nav('cc')">月次引落</button>
+  <button class="nbtn" data-nav="analyze" onclick="nav('analyze')">分析</button>
+  <button class="nbtn" data-nav="cfg" onclick="nav('cfg')">設定</button>
+</nav>
+<div class="bottomnav">
+  <button class="bnb on" data-nav="dash" onclick="nav('dash')"><span class="ic">📊</span>ダッシュ</button>
+  <button class="bnb" data-nav="recs" onclick="nav('recs')"><span class="ic">📋</span>記録</button>
+  <button class="bnb" data-nav="add" onclick="nav('add')"><span class="ic">➕</span>追加</button>
+  <button class="bnb" data-nav="cc" onclick="nav('cc')"><span class="ic">💳</span>引落</button>
+  <button class="bnb" data-nav="analyze" onclick="nav('analyze')"><span class="ic">📈</span>分析</button>
+  <button class="bnb" data-nav="cfg" onclick="nav('cfg')"><span class="ic">⚙️</span>設定</button>
+</div>
+
+<div id="p-dash" class="page on">
+  <div class="netbar">
+    <span class="netbar-label">引き落とし</span>
+    <div class="seg" id="net-seg">
+      <button class="seg-btn on" onclick="setNetMode(false,this)">前</button>
+      <button class="seg-btn" onclick="setNetMode(true,this)">後</button>
+    </div>
+    <span class="netbar-hint" id="net-hint"></span>
+  </div>
+  <div class="metrics" id="m-cards"></div>
+  <div id="goal-card"></div>
+  <div class="card">
+    <div class="ctabs" id="preset-tabs">
+      <button class="ctab on" onclick="setPreset('total',this)">総資産</button>
+      <button class="ctab"    onclick="setPreset('split',this)">投資 vs 流動</button>
+      <button class="ctab"    onclick="setPreset('stacked',this)">カテゴリ積上</button>
+      <button class="ctab"    onclick="setPreset('cc',this)">クレカ引落</button>
+      <button class="ctab"    onclick="setPreset('retpct',this)">収支%</button>
+      <button class="ctab"    onclick="setPreset('retabs',this)">収支額</button>
+      <button class="ctab"    onclick="setPreset('custom',this)">カスタム</button>
+    </div>
+    <div id="custom-panel" style="display:none;margin-bottom:6px;padding-bottom:8px;border-bottom:1px solid var(--bdr)">
+      <div id="series-picker" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+    <div id="cc-panel" style="display:none;margin-bottom:8px">
+      <div style="display:flex;gap:6px">
+        <button class="chip on" id="ccmode-total" onclick="setCCMode('total',this)">合計</button>
+        <button class="chip" id="ccmode-card" onclick="setCCMode('card',this)">カード別(積上)</button>
+        <button class="chip" id="ccmode-bank" onclick="setCCMode('bank',this)">銀行別(積上)</button>
+      </div>
+    </div>
+    <div class="rpills">
+      <button class="rpill on" onclick="setRange('all',this)">全期間</button>
+      <button class="rpill"    onclick="setRange('12',this)">12ヶ月</button>
+      <button class="rpill"    onclick="setRange('6',this)">6ヶ月</button>
+    </div>
+    <div class="leg" id="chart-leg"></div>
+    <div class="chart-wrap" style="height:280px"><canvas id="c-main"></canvas></div>
+  </div>
+</div>
+
+<div id="p-recs" class="page">
+  <div class="netbar">
+    <span class="netbar-label">引き落とし</span>
+    <div class="seg" id="net-seg-recs">
+      <button class="seg-btn on" onclick="setNetModeRecs(false,this)">前</button>
+      <button class="seg-btn" onclick="setNetModeRecs(true,this)">後</button>
+    </div>
+    <span class="netbar-hint">後=流動から当月引落を控除</span>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="rec-table">
+      <thead><tr><th>日付</th><th>総資産</th><th>投資</th><th id="rec-liq-h">流動</th><th style="text-align:center">明細</th></tr></thead>
+      <tbody id="rec-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="p-add" class="page">
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+      <label style="font-size:14px;font-weight:500">記録日</label>
+      <input type="date" id="rec-date" onchange="onDateChange()">
+      <span id="ow-warn" class="warn" style="display:none">⚠ 上書きされます</span>
+      <button class="btn-lnk" id="copy-last" onclick="copyLastRecord()" style="margin-left:auto">前回値をコピー</button>
+    </div>
+    <p class="hint">投資口座には損益も入力できます（任意）。前回値コピーで入力を時短できます。</p>
+    <div id="form-body" oninput="updateFormPreview()"></div>
+    <div id="form-preview" style="position:sticky;bottom:0;background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:10px 12px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:13px">
+      <span style="color:var(--muted)">入力中の合計</span>
+      <span class="tn" id="form-preview-val" style="font-weight:600">—</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-p" onclick="saveRecord()">保存</button>
+      <button class="btn" onclick="clearForm()">クリア</button>
+    </div>
+  </div>
+</div>
+
+<div id="p-cc" class="page">
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+      <label style="font-size:14px;font-weight:500">対象月</label>
+      <input type="month" id="cc-month" onchange="renderCCForm()">
+      <button class="btn-lnk" onclick="copyPrevCCMonth()" style="margin-left:auto">前月値をコピー</button>
+    </div>
+    <p class="hint">クレカ引き落としは月単位で管理します。同じ月内の記録には、ここで入力した引き落とし額が共通で適用されます。カードに引落銀行を設定（設定タブ）すると、下に銀行ごとの合算と残高チェックが表示されます。</p>
+    <div id="cc-form-body"></div>
+    <div id="cc-total-preview" style="position:sticky;bottom:0;background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:10px 12px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:13px">
+      <span style="color:var(--muted)">当月合計</span>
+      <span class="tn" id="cc-total-val" style="font-weight:600">—</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-p" onclick="saveCCMonth()">保存</button>
+      <button class="btn" onclick="renderCCForm()">リセット</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-h"><h3>銀行別引き落とし</h3></div>
+    <div id="cc-bank-summary"></div>
+  </div>
+  <div class="card">
+    <div class="sec-h"><h3>入力済みの月</h3></div>
+    <div id="cc-month-list"></div>
+  </div>
+</div>
+<div id="p-analyze" class="page"></div>
+
+<div id="p-cfg" class="page">
+  <div class="card">
+    <div class="sec-h"><h3>口座・資産</h3></div>
+    <p class="hint">削除しても過去の記録には影響しません。</p>
+    <div id="acc-list"></div>
+    <div class="add-row">
+      <input id="new-name" placeholder="口座名" style="width:140px">
+      <select id="new-cat"><option>銀行</option><option>証券</option><option>ポイント</option><option>電子マネー</option><option>現金</option></select>
+      <label style="font-size:13px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="new-inv"> 投資系</label>
+      <button class="btn btn-sm" onclick="addAccount()">追加</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-h"><h3>クレジットカード</h3></div>
+    <p class="hint">引落銀行を設定すると「月次引落」タブで銀行ごとの合算・残高チェックができます。</p>
+    <div id="cc-list"></div>
+    <div class="add-row">
+      <input id="new-cc" placeholder="カード名" style="width:200px">
+      <button class="btn btn-sm" onclick="addCC()">追加</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-h"><h3>目標資産</h3></div>
+    <p class="hint">設定するとダッシュボードに進捗バー、分析タブに到達予測が表示されます。</p>
+    <div class="add-row">
+      <input id="goal-input" type="number" inputmode="numeric" placeholder="例: 5000000" style="width:150px">
+      <span style="font-size:13px;color:var(--muted)">円</span>
+      <button class="btn btn-sm btn-p" onclick="saveGoal()">保存</button>
+      <button class="btn btn-sm" onclick="clearGoal()">解除</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-h"><h3>データ管理 / 同期</h3></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="btn" onclick="exportData()">📥 ファイルに保存</button>
+      <button class="btn" onclick="exportClipboard()">📋 コピー</button>
+      <button class="btn" id="share-btn" onclick="exportShare()" style="display:none">📤 共有シート</button>
+      <button class="btn" onclick="exportCSV()">📊 CSV</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <label class="btn" style="cursor:pointer">📁 ファイルからインポート<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>
+      <button class="btn" onclick="importPasteModal()">📋 貼り付けインポート</button>
+    </div>
+    <p class="hint">iPhoneのHTMLビューアアプリ等でファイル保存が効かない場合は「📋 コピー」→メモ/OneDrive等に貼り付け、取り込む側で「📋 貼り付けインポート」を使ってください。</p>
+    <p class="hint" id="sync-status"></p>
+    <details style="margin-top:8px">
+      <summary style="font-size:13px;cursor:pointer;color:var(--accent)">PC ⇄ スマホでデータ同期する方法</summary>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7">
+        このアプリのデータはブラウザ内(localStorage)に保存されるため、端末間で自動同期はされません。OneDrive等で同期するには:<br>
+        ① <b>エクスポート</b>でJSONを書き出し、OneDriveフォルダに保存<br>
+        ② 別の端末でそのJSONを<b>インポート</b><br>
+        ③ 編集したら再度エクスポートして上書き<br>
+        この往復が手間な場合、GitHub Pages等にこのHTMLを置いて同じURLで開く方法もあります（ただしデータは端末ごとに別管理）。完全な自動同期がほしい場合は、別途クラウドDB連携が必要です。
+      </div>
+    </details>
+    <div style="margin-top:12px;border-top:1px solid var(--bdr);padding-top:12px">
+      <button class="btn btn-danger btn-sm" onclick="resetData()">全データを初期状態に戻す</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const SEED={"accounts":[],"creditCards":[],"records":[],"stockBrokers":[],"monthlyCC":{}};
+
+// ===== STATE =====
+const KEY='gajiAssets4';
+let D=null;
+function loadData(){
+  const s=localStorage.getItem(KEY);
+  if(s){try{D=JSON.parse(s);return;}catch{}}
+  D=JSON.parse(JSON.stringify(SEED));saveData();
+}
+function saveData(){
+  localStorage.setItem(KEY,JSON.stringify(D));
+  localStorage.setItem(KEY+'_savedAt',new Date().toISOString());
+}
+
+// ===== HELPERS =====
+const fmt=v=>Math.round(v/10000).toLocaleString()+'万';
+const fmtYen=v=>(v>=0?'+':'')+Math.round(v).toLocaleString()+'円';
+const fmtAbs=v=>Math.round(Math.abs(v)).toLocaleString()+'円';
+// 値域に応じて軸・ツールチップの単位を自動選択
+function pickScale(maxAbs){
+  if(maxAbs>=1e7) return {div:1e8,suf:'億',dec:2};
+  if(maxAbs>=1e5) return {div:1e4,suf:'万',dec:maxAbs>=1e6?0:1};
+  if(maxAbs>=1e4) return {div:1e4,suf:'万',dec:1};
+  return {div:1,suf:'円',dec:0};
+}
+function scaleTick(sc){return v=>{const n=v/sc.div;return (sc.dec?n.toFixed(sc.dec):Math.round(n).toLocaleString())+sc.suf;};}
+function scaleVal(sc,v){const n=v/sc.div;return (sc.dec?n.toFixed(sc.dec):Math.round(n).toLocaleString())+sc.suf;}
+function maxAbsOf(datasets){
+  let m=0;datasets.forEach(d=>d.data.forEach(v=>{if(v!=null&&Math.abs(v)>m)m=Math.abs(v);}));return m;
+}
+const balV=b=>typeof b==='object'?b.a:(b||0);
+const gainV=b=>typeof b==='object'?(b.g||0):0;
+// 当月のクレカ引き落とし合計を取得
+function ccOfMonth(month){
+  const m=(D.monthlyCC||{})[month]||{};
+  return Object.values(m).reduce((s,v)=>s+(+v||0),0);
+}
+function ccOfRecord(r){return ccOfMonth(r.date.slice(0,7));}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bankAccounts=()=>D.accounts.filter(a=>a.category==='銀行');
+const bankNameOf=id=>{const a=D.accounts.find(x=>x.id===id);return a?a.name:null;};
+// {cardId:amount} を引落銀行ごとにグループ化 → {bankId|'_none': {total, cards:[{name,v}]}}
+function ccGroupByBank(map){
+  const out={};
+  Object.entries(map||{}).forEach(([cid,v])=>{
+    const card=(D.creditCards||[]).find(c=>c.id===cid);
+    const bid=card&&card.bank?card.bank:'_none';
+    if(!out[bid])out[bid]={total:0,cards:[]};
+    out[bid].total+=(+v||0);
+    out[bid].cards.push({name:card?card.name:cid,v:+v||0});
+  });
+  return out;
+}
+// netMode=true のとき流動資金から当月引き落としを差し引く（投資系は不変）
+let netMode=false;
+function getTotals(r){
+  const inv=r._snap.i||0;
+  let total=r._snap.t;
+  if(netMode){ total-=ccOfRecord(r); }
+  return {total,inv,liquid:total-inv};
+}
+const sortedRecs=()=>D.records.slice().sort((a,b)=>a.date>b.date?1:-1);
+const CATS=['銀行','証券','ポイント','電子マネー','現金'];
+const CATCOLORS={'銀行':'#3b6ff5','証券':'#179466','ポイント':'#c47c14','電子マネー':'#9333ea','現金':'#888780'};
+const COLORS=['#3b6ff5','#179466','#c47c14','#d94040','#7a5af8','#0891b2','#ea580c','#0d9488','#9333ea','#db2777','#65a30d','#0284c7'];
+
+// ===== 目標・スパークライン =====
+function sparkSVG(vals){
+  if(vals.length<2)return'';
+  const w=100,h=24,min=Math.min(...vals),max=Math.max(...vals),rg=max-min||1;
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-2-(v-min)/rg*(h-4)).toFixed(1)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="1.5"/></svg>`;
+}
+function paceOf(recs){ // 直近12ヶ月の月平均増加額
+  const last=recs[recs.length-1];
+  const cutoff=new Date(last.date);cutoff.setMonth(cutoff.getMonth()-12);
+  const base=recs.find(r=>new Date(r.date)>=cutoff)||recs[0];
+  const months=(new Date(last.date)-new Date(base.date))/(1000*60*60*24*30.44);
+  return months>0?(getTotals(last).total-getTotals(base).total)/months:0;
+}
+function renderGoalCard(cur,recs){
+  const el=document.getElementById('goal-card');if(!el)return;
+  const goal=D.settings?.goal;
+  if(!goal){el.innerHTML='';return;}
+  const pct=Math.min(100,cur/goal*100);
+  const pace=paceOf(recs);
+  let eta;
+  if(cur>=goal)eta='🎉 目標達成！設定タブで次の目標をどうぞ';
+  else if(pace>0){
+    const m=Math.ceil((goal-cur)/pace);
+    const d=new Date(recs[recs.length-1].date);d.setMonth(d.getMonth()+m);
+    eta=`直近1年ペース（${fmt(pace)}/月）なら あと約${m}ヶ月（${d.toISOString().slice(0,7)}頃）`;
+  } else eta='直近1年は減少ペースのため到達予測なし';
+  el.innerHTML=`<div class="card" style="padding:11px 16px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>🎯 目標 ${fmt(goal)}</span><span class="tn" style="font-weight:600;color:var(--txt)">${pct.toFixed(1)}%</span></div>
+    <div class="goalbar"><div class="goalfill" style="width:${pct}%"></div></div>
+    <div style="font-size:11px;color:var(--muted)">${eta}</div>
+  </div>`;
+}
+function saveGoal(){
+  const v=+document.getElementById('goal-input').value;
+  if(!v||v<=0){toast('金額を入力してください','err');return;}
+  if(!D.settings)D.settings={};
+  D.settings.goal=v;saveData();toast('目標を設定しました ✓');
+}
+function clearGoal(){
+  if(D.settings)delete D.settings.goal;
+  saveData();document.getElementById('goal-input').value='';toast('目標を解除しました');
+}
+
+// ===== NAV =====
+function nav(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===id));
+  window.scrollTo(0,0);
+  ({dash:renderDash,recs:renderRecs,add:renderForm,cc:renderCCPage,analyze:renderAnalyze,cfg:renderCfg})[id]?.();
+}
+function renderAll(){renderDash();}
+
+// ===== DASHBOARD =====
+let aPreset='total',aRange='all',chartMain=null,customSel=new Set();
+function setPreset(p,el){
+  aPreset=p;
+  document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('custom-panel').style.display=p==='custom'?'block':'none';
+  document.getElementById('cc-panel').style.display=p==='cc'?'block':'none';
+  if(p==='custom')buildPicker();
+  renderCharts();
+}
+let ccMode='total';
+function setCCMode(m,el){
+  ccMode=m;
+  document.querySelectorAll('#cc-panel .chip').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderCharts();
+}
+function setRange(r,el){
+  aRange=r;
+  document.querySelectorAll('.rpill').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderCharts();
+}
+function filterRecs(recs){
+  if(aRange==='all')return recs;
+  const m=parseInt(aRange),last=new Date(recs[recs.length-1].date);
+  const cut=new Date(last);cut.setMonth(cut.getMonth()-m);
+  return recs.filter(r=>new Date(r.date)>=cut);
+}
+const SPECIAL=[{id:'total',label:'総資産'},{id:'inv',label:'投資系合計'},{id:'liquid',label:'流動資金'}];
+let pickerQuery='';
+function buildPicker(){
+  const el=document.getElementById('series-picker');if(!el)return;
+  const q=pickerQuery.trim().toLowerCase();
+  const match=name=>!q||name.toLowerCase().includes(q);
+  let html=`<div style="width:100%;display:flex;gap:8px;align-items:center;margin-bottom:4px">
+    <input id="picker-search" placeholder="銘柄・口座を検索…" value="${pickerQuery}" oninput="pickerQuery=this.value;buildPicker();setTimeout(()=>{const e=document.getElementById('picker-search');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},0)" style="flex:1;padding:6px 10px;border:1px solid var(--bdr);border-radius:var(--rs);background:var(--bg);color:var(--txt);font-size:13px">
+    ${customSel.size?`<button class="btn-lnk" onclick="customSel.clear();buildPicker();renderCharts()">クリア(${customSel.size})</button>`:''}
+  </div>`;
+  if(!q){
+    html+='<div class="chip-grp">サマリー</div>';
+    SPECIAL.forEach(s=>{html+=`<button class="chip${customSel.has(s.id)?' on':''}" onclick="toggleSel('${s.id}',this)">${s.label}</button>`;});
+  }
+  CATS.forEach(cat=>{
+    const accs=D.accounts.filter(a=>a.category===cat&&match(a.name));
+    if(!accs.length)return;
+    html+=`<div class="chip-grp">${cat}</div>`;
+    accs.forEach(a=>{html+=`<button class="chip${customSel.has(a.id)?' on':''}" onclick="toggleSel('${a.id}',this)">${a.name}</button>`;});
+  });
+  el.innerHTML=html;
+}
+function toggleSel(id,el){
+  if(customSel.has(id)){customSel.delete(id);el.classList.remove('on');}
+  else{customSel.add(id);el.classList.add('on');}
+  renderCharts();
+}
+function setNetMode(on,el){
+  netMode=on;
+  document.querySelectorAll('#net-seg .seg-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderDash();
+}
+function syncNetSeg(segId){
+  const btns=document.querySelectorAll('#'+segId+' .seg-btn');
+  btns.forEach((b,i)=>b.classList.toggle('on',(i===1)===netMode));
+}
+function renderDash(){
+  syncNetSeg('net-seg');
+  const recs=sortedRecs();
+  if(!recs.length){
+    document.getElementById('m-cards').innerHTML='';
+    document.getElementById('goal-card').innerHTML='<div class="card"><p class="hint">まだ記録がありません。「記録追加」から入力するか、「設定 → 📋 貼り付けインポート」で既存データを取り込んでください。</p></div>';
+    if(chartMain){chartMain.destroy();chartMain=null;}
+    document.getElementById('chart-leg').innerHTML='';
+    return;
+  }
+  const last=recs[recs.length-1],prev=recs[recs.length-2]||recs[recs.length-1],first=recs[0];
+  const lt=getTotals(last),pt=getTotals(prev),ft=getTotals(first);
+  const delta=lt.total-pt.total,invPct=lt.inv?Math.round(lt.inv/lt.total*100):0;
+  const ccNow=ccOfRecord(last);
+  document.getElementById('net-hint').textContent =
+    netMode ? `引き落とし後（流動から当月 ${fmtAbs(ccNow)} を控除）` : `引き落とし前（控除なし）`;
+  const cum=lt.total-ft.total;
+  const spark=sparkSVG(recs.slice(-12).map(r=>getTotals(r).total));
+  document.getElementById('m-cards').innerHTML=`
+    <div class="met"><div class="met-l">最新総資産${netMode?'（後）':''}</div><div class="met-v tn">${fmt(lt.total)}</div><div class="met-s">${last.date}</div>${spark}</div>
+    <div class="met"><div class="met-l">前回比</div><div class="met-v tn ${delta>=0?'up':'dn'}">${delta>=0?'+':''}${fmt(delta)}</div><div class="met-s">vs ${prev.date}</div></div>
+    <div class="met"><div class="met-l">投資比率</div><div class="met-v">${invPct}%</div><div class="met-s">投資 ${fmt(lt.inv)}</div></div>
+    <div class="met"><div class="met-l">累計増加</div><div class="met-v tn ${cum>=0?'up':'dn'}">${cum>=0?'+':''}${fmt(cum)}</div><div class="met-s">${first.date}〜</div></div>`;
+  renderGoalCard(lt.total,recs);
+  renderCharts();
+}
+function renderCharts(){
+  const recs=filterRecs(sortedRecs());
+  const labels=recs.map(r=>r.date.slice(0,7));
+  const leg=document.getElementById('chart-leg');
+  if(aPreset==='total'){
+    leg.innerHTML=`<span><span class="ld" style="background:#3b6ff5"></span>総資産</span>`;
+    buildLine(labels,[{label:'総資産',data:recs.map(r=>getTotals(r).total),color:'#3b6ff5',fill:true}]);
+  } else if(aPreset==='split'){
+    const wr=recs.filter(r=>getTotals(r).inv>0);
+    leg.innerHTML=`<span><span class="ld" style="background:#3b6ff5"></span>投資系</span><span><span class="ld" style="background:#179466"></span>流動資金</span>`;
+    buildLine(wr.map(r=>r.date.slice(0,7)),[
+      {label:'投資系',data:wr.map(r=>getTotals(r).inv),color:'#3b6ff5',fill:true},
+      {label:'流動資金',data:wr.map(r=>getTotals(r).total-getTotals(r).inv),color:'#179466',fill:false,dash:[5,4]}
+    ]);
+  } else if(aPreset==='stacked'){
+    const wr=recs.filter(r=>!r._l);
+    leg.innerHTML=CATS.map(c=>`<span><span class="ld" style="background:${CATCOLORS[c]}"></span>${c}</span>`).join('');
+    const ds=CATS.map(cat=>({
+      label:cat,color:CATCOLORS[cat],fill:true,stack:'s',
+      data:wr.map(r=>{
+        let sum=0;
+        D.accounts.filter(a=>a.category===cat).forEach(a=>{sum+=balV(r.balances?.[a.id]);});
+        // include deleted accounts in this category? skip; use known
+        return sum;
+      })
+    }));
+    buildLine(wr.map(r=>r.date.slice(0,7)),ds,true);
+  } else if(aPreset==='cc'){
+    renderCCChart(recs,leg);
+  } else if(aPreset==='retpct'){
+    renderReturnChart(recs,leg,true);
+  } else if(aPreset==='retabs'){
+    renderReturnChart(recs,leg,false);
+  } else {
+    if(customSel.size===0){
+      leg.innerHTML='<span style="color:var(--muted)">↑ 系列を選択してください</span>';
+      buildLine(labels,[]);return;
+    }
+    let ci=0,ds=[];
+    customSel.forEach(id=>{
+      const c=COLORS[ci++%COLORS.length];
+      if(id==='total')ds.push({label:'総資産',data:recs.map(r=>getTotals(r).total),color:c,fill:false});
+      else if(id==='inv')ds.push({label:'投資系合計',data:recs.map(r=>getTotals(r).inv||null),color:c,fill:false});
+      else if(id==='liquid')ds.push({label:'流動資金',data:recs.map(r=>getTotals(r).inv>0?getTotals(r).total-getTotals(r).inv:null),color:c,fill:false,dash:[5,4]});
+      else{const a=D.accounts.find(x=>x.id===id);if(a)ds.push({label:a.name,data:recs.map(r=>r._l?null:(balV(r.balances?.[id])||null)),color:c,fill:false});}
+    });
+    // 凡例に期間変化を併記
+    const sc=pickScale(maxAbsOf(ds));
+    leg.innerHTML=ds.map(d=>{
+      const vals=d.data.filter(v=>v!=null);
+      const chg=vals.length>=2?vals[vals.length-1]-vals[0]:null;
+      const chgHtml=chg!=null?` <span class="${chg>=0?'up':'dn'}" style="font-size:11px">${chg>=0?'+':'-'}${scaleVal(sc,Math.abs(chg))}</span>`:'';
+      return `<span><span class="ld" style="background:${d.color}"></span>${d.label}${chgHtml}</span>`;
+    }).join('');
+    buildLine(labels,ds);
+  }
+}
+// クレカ引き落とし推移（月ごと）
+function renderCCChart(recs,leg){
+  // 月の一覧（記録のある月 ∪ monthlyCCのある月）を時系列で
+  const monthSet=new Set();
+  Object.keys(D.monthlyCC||{}).forEach(m=>monthSet.add(m));
+  sortedRecs().forEach(r=>monthSet.add(r.date.slice(0,7)));
+  let months=[...monthSet].sort();
+  // 期間フィルタを月にも適用
+  if(aRange!=='all'){
+    const n=parseInt(aRange);
+    const last=months[months.length-1]+'-01';
+    const cut=new Date(last);cut.setMonth(cut.getMonth()-n);
+    months=months.filter(m=>new Date(m+'-01')>=cut);
+  }
+  // 引き落としが1件もない月は除外（見やすさ優先）
+  months=months.filter(m=>ccOfMonth(m)>0);
+  if(!months.length){leg.innerHTML='<span style="color:var(--muted)">引き落としデータがありません</span>';buildLine([],[]);return;}
+
+  if(ccMode==='total'){
+    leg.innerHTML=`<span><span class="ld" style="background:#d94040"></span>引き落とし合計</span>`;
+    buildLine(months,[{label:'引き落とし合計',data:months.map(m=>ccOfMonth(m)),color:'#d94040',fill:true}]);
+  } else if(ccMode==='card'){
+    // カード別積み上げ。使われているカードだけ
+    const usedCards=D.creditCards.filter(card=>months.some(m=>(D.monthlyCC[m]||{})[card.id]));
+    leg.innerHTML=usedCards.map((card,i)=>`<span><span class="ld" style="background:${COLORS[i%COLORS.length]}"></span>${card.name}</span>`).join('');
+    const ds=usedCards.map((card,i)=>({
+      label:card.name,color:COLORS[i%COLORS.length],fill:true,stack:'cc',
+      data:months.map(m=>(D.monthlyCC[m]||{})[card.id]||0)
+    }));
+    buildLine(months,ds,true);
+  } else {
+    // 銀行別積み上げ
+    const agg={};
+    months.forEach((m,mi)=>{
+      const g=ccGroupByBank((D.monthlyCC||{})[m]||{});
+      Object.entries(g).forEach(([bid,o])=>{
+        if(!agg[bid])agg[bid]=new Array(months.length).fill(0);
+        agg[bid][mi]=o.total;
+      });
+    });
+    const bids=Object.keys(agg).sort((a,b)=>agg[b].reduce((s,v)=>s+v,0)-agg[a].reduce((s,v)=>s+v,0));
+    const nameOf=bid=>bid==='_none'?'未設定':(bankNameOf(bid)||bid);
+    leg.innerHTML=bids.map((bid,i)=>`<span><span class="ld" style="background:${COLORS[i%COLORS.length]}"></span>${esc(nameOf(bid))}</span>`).join('')
+      +(agg['_none']?'<span style="color:var(--amber)">（未設定分あり→設定でカードに銀行を割当）</span>':'');
+    const ds=bids.map((bid,i)=>({label:nameOf(bid),color:COLORS[i%COLORS.length],fill:true,stack:'ccb',data:agg[bid]}));
+    buildLine(months,ds,true);
+  }
+}
+// 投資収支（%または絶対額）。含み損益 g を口座横断で集計
+function renderReturnChart(recs,leg,asPct){
+  const wr=recs.filter(r=>r.balances&&Object.keys(r.balances).length>0);
+  if(!wr.length){leg.innerHTML='<span style="color:var(--muted)">個別データがありません</span>';buildLine([],[]);return;}
+  const labels=wr.map(r=>r.date.slice(0,7));
+  const gainData=[],pctData=[];
+  wr.forEach(r=>{
+    let g=0,invVal=0;
+    Object.entries(r.balances).forEach(([id,b])=>{
+      const a=D.accounts.find(x=>x.id===id);
+      if(a&&a.isInvestment){g+=gainV(b);invVal+=balV(b);}
+    });
+    gainData.push(g);
+    const principal=invVal-g; // 元本 = 評価額 - 含み損益
+    pctData.push(principal>0?(g/principal*100):null);
+  });
+  if(asPct){
+    leg.innerHTML=`<span><span class="ld" style="background:#179466"></span>投資収支率（含み損益 ÷ 元本）</span>`;
+    buildLine(labels,[{label:'収支率',data:pctData,color:'#179466',fill:false}],false,true);
+  } else {
+    leg.innerHTML=`<span><span class="ld" style="background:#179466"></span>含み損益合計</span>`;
+    buildLine(labels,[{label:'含み損益',data:gainData,color:'#179466',fill:true}]);
+  }
+}
+function buildLine(labels,datasets,stacked,isPct){
+  const ctx=document.getElementById('c-main');if(!ctx)return;
+  if(chartMain)chartMain.destroy();
+  // 表示中のデータ最大値から単位を自動決定（stackedは合算値で判定）
+  let peak;
+  if(stacked){
+    peak=0;
+    (labels||[]).forEach((_,i)=>{let s=0;datasets.forEach(d=>{const v=d.data[i];if(v!=null)s+=v;});if(s>peak)peak=s;});
+  } else {
+    peak=maxAbsOf(datasets);
+  }
+  const sc=pickScale(peak);
+  const tickCb = isPct ? (v=>v.toFixed(1)+'%') : scaleTick(sc);
+  const tipCb  = isPct ? (c=>c.dataset.label+': '+(c.raw==null?'—':c.raw.toFixed(2)+'%')) : (c=>c.dataset.label+': '+scaleVal(sc,c.raw));
+  chartMain=new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:datasets.map(d=>({
+      label:d.label,data:d.data,borderColor:d.color,
+      backgroundColor:d.fill?d.color+(stacked?'55':'18'):'transparent',
+      fill:d.fill||false,tension:.3,pointRadius:stacked?0:3,
+      pointBackgroundColor:d.color,borderDash:d.dash||[],spanGaps:true,
+      stack:d.stack||undefined
+    }))},
+    options:{
+      responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:tipCb}}},
+      scales:{
+        y:{stacked:!!stacked,ticks:{callback:tickCb},grid:{color:'rgba(128,128,128,0.07)'},
+           ...(isPct?{}:{})},
+        x:{ticks:{autoSkip:true,maxTicksLimit:9,maxRotation:45,font:{size:11}}}
+      }
+    }
+  });
+}
+
+// ===== RECORDS =====
+function setNetModeRecs(on,el){
+  netMode=on;
+  document.querySelectorAll('#net-seg-recs .seg-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderRecs();
+}
+function renderRecs(){
+  syncNetSeg('net-seg-recs');
+  const asc=sortedRecs();
+  const deltaMap={};
+  for(let i=0;i<asc.length;i++){deltaMap[asc[i].date]=i>0?getTotals(asc[i]).total-getTotals(asc[i-1]).total:null;}
+  const recs=asc.slice().reverse();
+  document.getElementById('rec-liq-h').textContent = netMode?'流動(後)':'流動';
+  let rows='';
+  recs.forEach(rec=>{
+    const{total,inv,liquid}=getTotals(rec);
+    const hasDet=rec.balances&&Object.keys(rec.balances).length>0;
+    const cc=ccOfRecord(rec);
+    const dlt=deltaMap[rec.date];
+    const dltHtml=dlt==null?'':`<span style="font-size:11px;margin-left:6px" class="${dlt>=0?'up':'dn'}">${dlt>=0?'▲':'▼'}${fmt(Math.abs(dlt))}</span>`;
+    const ccBadge=(netMode&&cc>0)?`<span style="font-size:10px;color:var(--red);margin-left:5px">-${fmtAbs(cc)}</span>`:'';
+    rows+=`<tr class="dr" onclick="toggleDet('${rec.date}')">
+      <td><strong>${rec.date}</strong>${rec._l?'<span class="lbadge lb-legacy">旧</span>':''}</td>
+      <td class="tn">${fmt(total)}${dltHtml}</td>
+      <td class="tn" style="color:${inv>0?'var(--txt)':'var(--muted)'}">${inv>0?fmt(inv):'—'}</td>
+      <td class="tn">${inv>0?fmt(liquid)+ccBadge:'—'}</td>
+      <td style="text-align:center;color:var(--muted)">${hasDet?'▼':'·'}</td>
+    </tr>
+    <tr class="detail-row" id="dr-${rec.date}" style="display:none"><td colspan="5">${detailHTML(rec)}</td></tr>`;
+  });
+  document.getElementById('rec-tbody').innerHTML=rows;
+}
+function toggleDet(date){
+  const el=document.getElementById('dr-'+date);if(!el)return;
+  const open=el.style.display!=='none';
+  document.querySelectorAll('.detail-row').forEach(r=>r.style.display='none');
+  if(!open)el.style.display='';
+}
+function detailHTML(rec){
+  const bals=rec.balances||{};
+  let html='<div class="detail-inner"><div class="d-actions">'
+    +`<button class="btn btn-sm" onclick="editRecord('${rec.date}')">✎ 編集</button>`
+    +`<button class="btn btn-sm btn-danger" onclick="deleteRecord('${rec.date}')">削除</button></div>`;
+  if(!Object.keys(bals).length){return html+'<div class="no-detail" style="padding:0 0 4px">個別データなし（合計のみ記録）</div></div>';}
+  const accMap={};D.accounts.forEach(a=>accMap[a.id]=a);
+  Object.keys(bals).forEach(id=>{if(!accMap[id])accMap[id]={id,name:id,category:'不明',isInvestment:false,_del:true};});
+  [...CATS,'不明'].forEach(cat=>{
+    const accs=Object.values(accMap).filter(a=>a.category===cat&&bals[a.id]!==undefined);
+    if(!accs.length)return;
+    html+=`<div class="d-section"><div class="d-cat">${cat}</div><div class="d-grid">`;
+    accs.forEach(a=>{
+      const b=bals[a.id],v=balV(b),g=gainV(b);
+      const gh=g!==0?`<span class="d-gain ${g>=0?'up':'dn'}">${fmtYen(g)}</span>`:'';
+      html+=`<div class="d-item"><span>${a.name}${a._del?'<span style="font-size:10px;color:var(--muted)"> (削)</span>':''}</span><span class="d-val tn">${fmtAbs(v)}${gh}</span></div>`;
+    });
+    html+='</div></div>';
+  });
+  // 当月のクレカ引き落とし（月次データから）
+  const month=rec.date.slice(0,7);
+  const cc=(D.monthlyCC||{})[month]||{};
+  if(Object.keys(cc).length){
+    html+=`<div class="d-section"><div class="d-cat">クレカ引き落とし（${month}月分）</div><div class="d-grid">`;
+    Object.entries(cc).forEach(([id,v])=>{const card=D.creditCards.find(x=>x.id===id);html+=`<div class="d-item"><span>${card?card.name:id}</span><span class="d-val tn dn">-${fmtAbs(v)}</span></div>`;});
+    html+=`<div class="d-item" style="border-top:1px solid var(--bdr);margin-top:2px;padding-top:6px"><span style="font-weight:600">合計</span><span class="d-val tn dn" style="font-weight:600">-${fmtAbs(ccOfMonth(month))}</span></div>`;
+    html+='</div>';
+    const gb=ccGroupByBank(cc);
+    const gbids=Object.keys(gb).sort((a,b)=>gb[b].total-gb[a].total);
+    if(gbids.some(b=>b!=='_none')){
+      html+=`<div style="font-size:11px;color:var(--muted);margin-top:5px">銀行別: ${gbids.map(b=>`${b==='_none'?'未設定':esc(bankNameOf(b)||b)} -${fmtAbs(gb[b].total)}`).join(' ／ ')}</div>`;
+    }
+    html+='</div>';
+  }
+  return html+'</div>';
+}
+
+// ===== ADD / EDIT FORM =====
+let formStocks={},_tid=0,editingDate=null;
+function renderForm(){
+  editingDate=null;
+  document.getElementById('rec-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('ow-warn').style.display='none';
+  formStocks={};(D.stockBrokers||[]).forEach(sb=>formStocks[sb.id]=[]);
+  buildFormBody();
+}
+function onDateChange(){
+  const date=document.getElementById('rec-date').value;
+  document.getElementById('ow-warn').style.display=D.records.some(r=>r.date===date)?'':'none';
+}
+function buildFormBody(prefill){
+  const prevRec=[...sortedRecs()].reverse().find(r=>r.date!==editingDate&&r.balances&&Object.keys(r.balances).length>0);
+  const cats=[...new Set(D.accounts.map(a=>a.category))];
+  let html='';
+  cats.forEach(cat=>{
+    const accs=D.accounts.filter(a=>a.category===cat&&!a._broker);
+    if(!accs.length)return;
+    html+=`<div style="margin-bottom:16px"><div class="fs-title">${cat}</div>`;
+    accs.forEach(a=>{
+      const pv=prefill?.balances?.[a.id];
+      const bv=pv!==undefined?balV(pv):'';
+      const gv=pv!==undefined&&gainV(pv)?gainV(pv):'';
+      const pb=prevRec?.balances?.[a.id];
+      const ph=pb!==undefined?'前回 '+balV(pb).toLocaleString():'残高';
+      html+=`<div class="frow">
+        <div class="flabel">${a.name}${a.isInvestment?'<span class="lbadge lb-inv">投資</span>':''}</div>
+        ${a.isInvestment?`<input class="fgain" type="number" inputmode="numeric" placeholder="損益" id="g-${a.id}" value="${gv}">`:'<span style="width:85px"></span>'}
+        <input class="finput" type="number" inputmode="numeric" placeholder="${ph}" id="b-${a.id}" value="${bv}">
+      </div>`;
+    });
+    html+='</div>';
+  });
+  // Stock brokers
+  const sbs=D.stockBrokers||[];
+  if(sbs.length){
+    html+=`<div style="margin-bottom:16px"><div class="fs-title">個別株・銘柄</div>`;
+    sbs.forEach(sb=>{
+      html+=`<div class="ss"><div class="ss-title"><span>${sb.label}</span><button class="btn-lnk" onclick="addSrow('${sb.id}')">＋ 銘柄追加</button></div><div id="srows-${sb.id}"></div></div>`;
+    });
+    html+='</div>';
+  }
+  const fb=document.getElementById('form-body');
+  fb.innerHTML=html;
+  fb.onkeydown=e=>{
+    if(e.key!=='Enter')return;
+    const inputs=[...fb.querySelectorAll('input')];
+    const i=inputs.indexOf(e.target);
+    if(i>=0&&i<inputs.length-1){e.preventDefault();inputs[i+1].focus();}
+  };
+  // Prefill stocks from broker accounts
+  sbs.forEach(sb=>{
+    formStocks[sb.id]=[];
+    if(prefill){
+      D.accounts.filter(a=>a._broker===sb.id).forEach(a=>{
+        const pv=prefill.balances?.[a.id];
+        if(pv!==undefined)formStocks[sb.id].push({tid:++_tid,name:a.name,amount:balV(pv),gain:gainV(pv)||'',aid:a.id});
+      });
+    }
+    renderSrows(sb.id);
+  });
+}
+function renderSrows(sid){
+  const el=document.getElementById('srows-'+sid);if(!el)return;
+  const rows=formStocks[sid]||[];
+  if(!rows.length){el.innerHTML='<div style="font-size:12px;color:var(--muted);padding:4px 0">銘柄なし</div>';return;}
+  el.innerHTML=rows.map(r=>`<div class="srow">
+    <input class="sname" type="text" placeholder="銘柄名" value="${r.name}" oninput="updS('${sid}',${r.tid},'name',this.value)">
+    <input class="fgain" type="number" inputmode="numeric" placeholder="損益" value="${r.gain??''}" oninput="updS('${sid}',${r.tid},'gain',this.value)">
+    <input class="finput" type="number" inputmode="numeric" placeholder="評価額" value="${r.amount??''}" oninput="updS('${sid}',${r.tid},'amount',this.value);updateFormPreview()">
+    <button class="btn-del" onclick="rmSrow('${sid}',${r.tid})">×</button></div>`).join('');
+}
+function addSrow(sid){if(!formStocks[sid])formStocks[sid]=[];formStocks[sid].push({tid:++_tid,name:'',amount:'',gain:''});renderSrows(sid);}
+function rmSrow(sid,tid){formStocks[sid]=formStocks[sid].filter(r=>r.tid!==tid);renderSrows(sid);}
+function updS(sid,tid,f,v){const r=formStocks[sid]?.find(r=>r.tid===tid);if(r)r[f]=v;}
+
+function copyLastRecord(){
+  const recs=sortedRecs();
+  // most recent record with balances
+  const src=[...recs].reverse().find(r=>r.balances&&Object.keys(r.balances).length>0);
+  if(!src){toast('コピー元の記録がありません','err');return;}
+  buildFormBody(src);
+  toast(src.date+' の値をコピーしました');
+}
+
+function editRecord(date){
+  const rec=D.records.find(r=>r.date===date);if(!rec)return;
+  nav('add');
+  editingDate=date;
+  document.getElementById('rec-date').value=date;
+  document.getElementById('ow-warn').style.display='';
+  document.getElementById('ow-warn').textContent='✎ '+date+' を編集中';
+  buildFormBody(rec);
+}
+function deleteRecord(date){
+  showModal(`<h3>記録を削除</h3><p style="font-size:13px;color:var(--muted);margin-bottom:16px">${date} の記録を削除します。よろしいですか？</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal()">キャンセル</button>
+      <button class="btn btn-danger" onclick="confirmDeleteRecord('${date}')">削除する</button>
+    </div>`);
+}
+function confirmDeleteRecord(date){
+  D.records=D.records.filter(r=>r.date!==date);
+  saveData();closeModal();renderRecs();toast('削除しました');
+}
+function updateFormPreview(){
+  let total=0,inv=0;
+  D.accounts.forEach(a=>{
+    if(a._broker)return;
+    const bEl=document.getElementById('b-'+a.id);
+    if(bEl&&bEl.value!==''){const v=+bEl.value;total+=v;if(a.isInvestment)inv+=v;}
+  });
+  (D.stockBrokers||[]).forEach(sb=>{
+    (formStocks[sb.id]||[]).forEach(row=>{
+      if(row.amount!==''&&row.amount!=null){const v=+row.amount;total+=v;inv+=v;}
+    });
+  });
+  const el=document.getElementById('form-preview-val');
+  if(!el)return;
+  if(total===0){el.textContent='—';return;}
+  const invPct=total?Math.round(inv/total*100):0;
+  const prevR=[...sortedRecs()].reverse().find(r=>r.date!==editingDate&&r.balances&&Object.keys(r.balances).length>0);
+  let diffHtml='';
+  if(prevR){
+    const df=total-prevR._snap.t;
+    diffHtml=` <span class="${df>=0?'up':'dn'}" style="font-size:12px">前回比 ${df>=0?'+':''}${Math.round(df).toLocaleString()}</span>`;
+  }
+  el.innerHTML=`${Math.round(total).toLocaleString()}円${diffHtml} <span style="color:var(--muted);font-weight:400;font-size:12px">（投資 ${invPct}%）</span>`;
+}
+function saveRecord(){
+  const date=document.getElementById('rec-date').value;
+  if(!date){toast('日付を入力してください','err');return;}
+  const balances={};let total=0,inv=0,hasData=false;
+  D.accounts.forEach(a=>{
+    if(a._broker)return; // stocks handled separately
+    const bEl=document.getElementById('b-'+a.id);if(!bEl||bEl.value==='')return;
+    const gEl=document.getElementById('g-'+a.id);
+    const v=+bEl.value,g=gEl&&gEl.value!==''?+gEl.value:null;
+    balances[a.id]=g!==null?{a:v,g}:v;
+    total+=v;if(a.isInvestment)inv+=v;hasData=true;
+  });
+  (D.stockBrokers||[]).forEach(sb=>{
+    (formStocks[sb.id]||[]).forEach(row=>{
+      if(!row.name||row.amount===''||row.amount===null)return;
+      const v=+row.amount,g=row.gain!==''&&row.gain!==null?+row.gain:null;
+      const nm=row.name.trim();
+      // 同一ブローカー内に同名の銘柄が既にあれば、そのIDを使い回す（売却→放置→再購入でも別IDにしない）
+      let aid=row.aid;
+      if(!aid){
+        const existing=D.accounts.find(a=>a._broker===sb.id&&a.name.trim()===nm);
+        aid = existing ? existing.id : `stk_${sb.id}_${nm.replace(/[^\w\u3040-\u9fff]/g,'')}`;
+      }
+      balances[aid]=g!==null?{a:v,g}:v;
+      total+=v;inv+=v;hasData=true;
+      if(!D.accounts.find(a=>a.id===aid))D.accounts.push({id:aid,name:nm,category:'証券',isInvestment:true,_broker:sb.id});
+    });
+  });
+  if(!hasData){toast('残高を1つ以上入力してください','err');return;}
+  const rec={date,balances,_snap:{t:total,i:inv}};
+  // If editing and date changed, remove old
+  if(editingDate&&editingDate!==date)D.records=D.records.filter(r=>r.date!==editingDate);
+  const idx=D.records.findIndex(r=>r.date===date);
+  if(idx>=0)D.records[idx]=rec;else D.records.push(rec);
+  D.records.sort((a,b)=>a.date>b.date?1:-1);
+  saveData();
+  toast(editingDate?'更新しました ✓':'保存しました ✓');
+  editingDate=null;
+  clearForm();
+}
+function clearForm(){
+  D.accounts.forEach(a=>{const b=document.getElementById('b-'+a.id),g=document.getElementById('g-'+a.id);if(b)b.value='';if(g)g.value='';});
+  formStocks={};(D.stockBrokers||[]).forEach(sb=>{formStocks[sb.id]=[];renderSrows(sb.id);});
+  document.getElementById('ow-warn').style.display='none';
+  editingDate=null;
+  updateFormPreview();
+}
+
+// ===== ANALYZE =====
+function renderCCPage(){
+  document.getElementById('cc-month').value=new Date().toISOString().slice(0,7);
+  renderCCForm();
+  renderCCMonthList();
+}
+function renderCCForm(){
+  const month=document.getElementById('cc-month').value;
+  const saved=(D.monthlyCC||{})[month]||{};
+  let html='';
+  (D.creditCards||[]).forEach(card=>{
+    const v=saved[card.id]||'';
+    html+=`<div class="frow"><div class="flabel">${card.name}</div><input class="finput" type="number" inputmode="numeric" placeholder="引き落とし額" id="ccm-${card.id}" value="${v}" oninput="updateCCPreview()"></div>`;
+  });
+  if(!(D.creditCards||[]).length)html='<p class="hint">設定でクレジットカードを追加してください。</p>';
+  document.getElementById('cc-form-body').innerHTML=html;
+  updateCCPreview();
+}
+function updateCCPreview(){
+  let t=0;
+  (D.creditCards||[]).forEach(card=>{const el=document.getElementById('ccm-'+card.id);if(el&&el.value!=='')t+=+el.value;});
+  const el=document.getElementById('cc-total-val');
+  if(el)el.textContent=t?Math.round(t).toLocaleString()+'円':'—';
+  renderCCBankSummary();
+}
+function currentCCInputs(){
+  const obj={};
+  (D.creditCards||[]).forEach(card=>{const el=document.getElementById('ccm-'+card.id);if(el&&el.value!=='')obj[card.id]=+el.value;});
+  return obj;
+}
+function renderCCBankSummary(){
+  const el=document.getElementById('cc-bank-summary');if(!el)return;
+  const map=currentCCInputs();
+  const groups=ccGroupByBank(map);
+  const bids=Object.keys(groups).sort((a,b)=>groups[b].total-groups[a].total);
+  if(!bids.length){el.innerHTML='<p class="hint">金額を入力すると、引落銀行ごとの合算がここに出ます。</p>';return;}
+  // 最新の記録から各銀行の残高を引いて充足チェック
+  const latest=[...sortedRecs()].reverse().find(r=>r.balances&&Object.keys(r.balances).length>0);
+  let html='';
+  bids.forEach(bid=>{
+    const g=groups[bid];
+    const bname=bid==='_none'?'銀行未設定':esc(bankNameOf(bid)||bid);
+    const bal=(bid!=='_none'&&latest&&latest.balances[bid]!==undefined)?balV(latest.balances[bid]):null;
+    const after=bal!=null?bal-g.total:null;
+    const warn=after!=null&&after<0;
+    html+=`<div class="ss"${warn?' style="border-color:var(--red)"':''}>
+      <div class="ss-title"><span>${bname}</span><span class="tn dn" style="font-size:14px">-${fmtAbs(g.total)}</span></div>
+      ${g.cards.map(c=>`<div class="d-item"><span>${esc(c.name)}</span><span class="d-val tn">${fmtAbs(c.v)}</span></div>`).join('')}
+      ${bal!=null?`<div class="d-item" style="margin-top:4px"><span style="color:var(--muted)">残高 ${fmtAbs(bal)}（${latest.date}時点）→ 差引後</span><span class="d-val tn ${warn?'dn':'up'}" style="font-weight:600">${after<0?'-':''}${fmtAbs(after)}${warn?' ⚠ 不足':''}</span></div>`:''}
+    </div>`;
+  });
+  if((D.creditCards||[]).some(c=>map[c.id]!=null&&!c.bank)){
+    html+='<p class="hint">⚠ 引落銀行が未設定のカードがあります。「設定 → クレジットカード」で割り当てると合算に反映されます。</p>';
+  }
+  el.innerHTML=html;
+}
+function copyPrevCCMonth(){
+  const month=document.getElementById('cc-month').value;
+  const months=Object.keys(D.monthlyCC||{}).filter(m=>m<month).sort();
+  const src=months[months.length-1];
+  if(!src){toast('コピー元の月がありません','err');return;}
+  (D.creditCards||[]).forEach(card=>{
+    const el=document.getElementById('ccm-'+card.id);if(!el)return;
+    const v=(D.monthlyCC[src]||{})[card.id];
+    el.value=v!=null?v:'';
+  });
+  updateCCPreview();
+  toast(src+' の値をコピーしました（保存はまだ）');
+}
+function setCCBank(id,bank){
+  const c=(D.creditCards||[]).find(x=>x.id===id);if(!c)return;
+  if(bank)c.bank=bank;else delete c.bank;
+  saveData();
+  if(document.getElementById('cc-bank-summary'))renderCCBankSummary();
+  toast(bank?c.name+' → '+(bankNameOf(bank)||''):c.name+' の引落銀行を解除');
+}
+function saveCCMonth(){
+  const month=document.getElementById('cc-month').value;
+  if(!month){toast('対象月を選択してください','err');return;}
+  const obj={};
+  (D.creditCards||[]).forEach(card=>{const el=document.getElementById('ccm-'+card.id);if(el&&el.value!=='')obj[card.id]=+el.value;});
+  if(!D.monthlyCC)D.monthlyCC={};
+  if(Object.keys(obj).length)D.monthlyCC[month]=obj;
+  else delete D.monthlyCC[month];
+  saveData();
+  toast(month+' の引き落としを保存しました ✓');
+  renderCCMonthList();
+}
+function renderCCMonthList(){
+  const months=Object.keys(D.monthlyCC||{}).sort().reverse();
+  if(!months.length){document.getElementById('cc-month-list').innerHTML='<p class="hint">まだありません</p>';return;}
+  let html='';
+  months.forEach(m=>{
+    const tot=ccOfMonth(m);
+    html+=`<div class="acc-item"><span style="flex:1;font-size:13px"><strong>${m}</strong></span><span class="tn dn" style="font-size:13px">-${fmtAbs(tot)}</span><button class="btn-lnk" onclick="editCCMonth('${m}')">編集</button><button class="btn-del" onclick="delCCMonth('${m}')">×</button></div>`;
+  });
+  document.getElementById('cc-month-list').innerHTML=html;
+}
+function editCCMonth(m){document.getElementById('cc-month').value=m;renderCCForm();window.scrollTo({top:0,behavior:'smooth'});}
+function delCCMonth(m){delete D.monthlyCC[m];saveData();renderCCMonthList();renderCCForm();toast('削除しました');}
+
+function renderAnalyze(){
+  const recs=sortedRecs();
+  const last=[...recs].reverse().find(r=>r.balances&&Object.keys(r.balances).length>0);
+  const el=document.getElementById('p-analyze');
+  if(!last){el.innerHTML='<div class="card"><p class="hint">個別データのある記録がありません。</p></div>';return;}
+
+  // Allocation by category
+  const catSum={};let total=0;
+  const accMap={};D.accounts.forEach(a=>accMap[a.id]=a);
+  Object.entries(last.balances).forEach(([id,b])=>{
+    const a=accMap[id];const cat=a?a.category:'不明';const v=balV(b);
+    catSum[cat]=(catSum[cat]||0)+v;total+=v;
+  });
+  const cats=Object.keys(catSum).sort((a,b)=>catSum[b]-catSum[a]);
+  let allocBar='',allocLeg='';
+  cats.forEach(cat=>{
+    const pct=(catSum[cat]/total*100);
+    const col=CATCOLORS[cat]||'#888';
+    allocBar+=`<div class="alloc-seg" style="width:${pct}%;background:${col}" title="${cat}"></div>`;
+    allocLeg+=`<div class="alloc-leg-item"><span class="ld" style="background:${col}"></span>${cat} ${pct.toFixed(1)}% (${fmt(catSum[cat])})</div>`;
+  });
+
+  // Top holdings (investment, by value)
+  const holdings=[];
+  Object.entries(last.balances).forEach(([id,b])=>{
+    const a=accMap[id];if(!a||!a.isInvestment)return;
+    holdings.push({name:a.name,v:balV(b),g:gainV(b)});
+  });
+  holdings.sort((a,b)=>b.v-a.v);
+  const topH=holdings.slice(0,10);
+
+  // Total gains
+  let totGain=0;holdings.forEach(h=>totGain+=h.g);
+
+  // Period growth stats
+  const first=recs[0],lt=getTotals(recs[recs.length-1]),ft=getTotals(first);
+  const months=(new Date(recs[recs.length-1].date)-new Date(first.date))/(1000*60*60*24*30.4);
+  const monthlyAvg=months>0?(lt.total-ft.total)/months:0;
+
+  // Best/worst month-over-month
+  let bestD=0,bestP='',worstD=0,worstP='';
+  for(let i=1;i<recs.length;i++){
+    const d=getTotals(recs[i]).total-getTotals(recs[i-1]).total;
+    if(d>bestD){bestD=d;bestP=recs[i].date;}
+    if(d<worstD){worstD=d;worstP=recs[i].date;}
+  }
+
+  // クレカ支出分析
+  let ccCard='';
+  const ccMonths=Object.keys(D.monthlyCC||{}).sort();
+  if(ccMonths.length){
+    const sum=ccMonths.reduce((s,m)=>s+ccOfMonth(m),0);
+    const avg=sum/ccMonths.length;
+    const l3=ccMonths.slice(-3);
+    const avg3=l3.reduce((s,m)=>s+ccOfMonth(m),0)/l3.length;
+    let maxM='',maxV=0;ccMonths.forEach(m=>{const t=ccOfMonth(m);if(t>maxV){maxV=t;maxM=m;}});
+    const perCard={};
+    ccMonths.forEach(m=>Object.entries(D.monthlyCC[m]).forEach(([cid,v])=>{perCard[cid]=(perCard[cid]||0)+(+v||0);}));
+    const top=Object.entries(perCard).sort((a,b)=>b[1]-a[1]).slice(0,3)
+      .map(([cid,v])=>{const c=(D.creditCards||[]).find(x=>x.id===cid);return `${esc(c?c.name:cid)} ${fmtAbs(v)}`;}).join('<br>');
+    const bankAgg={};
+    ccMonths.forEach(m=>{const g=ccGroupByBank(D.monthlyCC[m]);Object.entries(g).forEach(([b,o])=>{bankAgg[b]=(bankAgg[b]||0)+o.total;});});
+    const bankLine=Object.keys(bankAgg).some(b=>b!=='_none')
+      ? Object.entries(bankAgg).sort((a,b)=>b[1]-a[1]).map(([b,v])=>`${b==='_none'?'未設定':esc(bankNameOf(b)||b)} ${fmtAbs(v/ccMonths.length)}/月`).join('<br>')
+      : '';
+    ccCard=`<div class="card">
+      <div class="sec-h"><h3>クレカ支出（データのある${ccMonths.length}ヶ月）</h3></div>
+      <div class="gain-row"><span>月平均</span><span class="tn dn">-${fmtAbs(avg)}</span></div>
+      <div class="gain-row"><span>直近3データ月の平均</span><span class="tn dn">-${fmtAbs(avg3)}</span></div>
+      <div class="gain-row"><span>最大月</span><span class="tn dn">${maxM} -${fmtAbs(maxV)}</span></div>
+      <div class="gain-row"><span>カード別累計 上位</span><span class="tn" style="font-size:12px;text-align:right">${top}</span></div>
+      ${bankLine?`<div class="gain-row"><span>銀行別 月平均</span><span class="tn" style="font-size:12px;text-align:right">${bankLine}</span></div>`:''}
+    </div>`;
+  }
+  // 資産予測（線形外挿）
+  let projCard='';
+  const regRecs=recs.slice(-Math.min(12,recs.length));
+  if(regRecs.length>=3){
+    projCard=`<div class="card"><div class="sec-h"><h3>資産予測（直近${regRecs.length}記録の線形外挿）</h3></div><p class="hint">単純な直線外挿の参考値。相場変動・収入変化は考慮していない。</p><div class="chart-wrap" style="height:240px"><canvas id="c-proj"></canvas></div></div>`;
+  }
+  el.innerHTML=`
+    <div class="card">
+      <div class="sec-h"><h3>資産構成（${last.date}）</h3></div>
+      <div class="alloc-bar">${allocBar}</div>
+      <div class="alloc-leg">${allocLeg}</div>
+    </div>
+    <div class="card">
+      <div class="sec-h"><h3>保有上位（投資）</h3></div>
+      ${topH.map((h,i)=>`<div class="gain-row"><span>${i+1}. ${h.name}</span><span class="tn">${fmtAbs(h.v)} ${h.g?`<span class="${h.g>=0?'up':'dn'}" style="font-size:12px">${fmtYen(h.g)}</span>`:''}</span></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="sec-h"><h3>サマリー</h3></div>
+      <div class="gain-row"><span>含み損益合計</span><span class="tn ${totGain>=0?'up':'dn'}">${fmtYen(totGain)}</span></div>
+      <div class="gain-row"><span>月平均増加額</span><span class="tn">${fmtYen(monthlyAvg)}</span></div>
+      <div class="gain-row"><span>最大増加月</span><span class="tn up">${bestP} ${fmtYen(bestD)}</span></div>
+      <div class="gain-row"><span>最大減少月</span><span class="tn dn">${worstP} ${fmtYen(worstD)}</span></div>
+      <div class="gain-row"><span>記録数</span><span class="tn">${recs.length}件</span></div>
+    </div>
+    ${projCard}
+    ${ccCard}
+    <div class="card">
+      <div class="sec-h"><h3>資産構成の推移</h3></div>
+      <div class="chart-wrap" style="height:240px"><canvas id="c-alloc"></canvas></div>
+    </div>`;
+
+  // 予測チャート
+  const cp=document.getElementById('c-proj');
+  if(cp){
+    const pts=regRecs.map(r=>({x:new Date(r.date).getTime(),y:getTotals(r).total}));
+    const n=pts.length,mx=pts.reduce((s,p)=>s+p.x,0)/n,my=pts.reduce((s,p)=>s+p.y,0)/n;
+    let num=0,den=0;pts.forEach(p=>{num+=(p.x-mx)*(p.y-my);den+=(p.x-mx)*(p.x-mx);});
+    const slope=den?num/den:0,icept=my-slope*mx;
+    const lastD=new Date(recs[recs.length-1].date);
+    const goal=D.settings?.goal;
+    const histLabels=recs.map(r=>r.date.slice(0,7));
+    const histData=recs.map(r=>getTotals(r).total);
+    const futLabels=[],futData=[];
+    for(let i=1;i<=36;i++){
+      const d=new Date(lastD);d.setMonth(d.getMonth()+i);
+      const y=slope*d.getTime()+icept;
+      futLabels.push(d.toISOString().slice(0,7));futData.push(Math.round(y));
+      if(goal&&y>=goal&&i>=6)break;
+      if(!goal&&i>=24)break;
+      if(i>=36)break;
+    }
+    const labels=[...histLabels,...futLabels];
+    const actual=[...histData,...futLabels.map(()=>null)];
+    const proj=[...histData.map((v,i)=>i===histData.length-1?v:null),...futData];
+    const dsArr=[
+      {label:'実績',data:actual,borderColor:'#3b6ff5',backgroundColor:'#3b6ff518',fill:true,tension:.3,pointRadius:0,spanGaps:false},
+      {label:'予測',data:proj,borderColor:'#c47c14',borderDash:[6,4],fill:false,tension:0,pointRadius:0,spanGaps:true}
+    ];
+    if(goal)dsArr.push({label:'目標',data:labels.map(()=>goal),borderColor:'#d94040',borderDash:[2,3],fill:false,pointRadius:0,borderWidth:1});
+    const sc2=pickScale(Math.max(...histData,...futData,goal||0));
+    new Chart(cp,{type:'line',data:{labels,datasets:dsArr},options:{
+      responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:true,labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.raw==null?'—':scaleVal(sc2,c.raw))}}},
+      scales:{y:{ticks:{callback:scaleTick(sc2)},grid:{color:'rgba(128,128,128,0.07)'}},x:{ticks:{autoSkip:true,maxTicksLimit:8,font:{size:11}}}}
+    }});
+  }
+
+  // Allocation over time (100% stacked area)
+  const wr=recs.filter(r=>r.balances&&Object.keys(r.balances).length>0);
+  const ctx=document.getElementById('c-alloc');
+  const ds=CATS.map(cat=>({
+    label:cat,
+    data:wr.map(r=>{
+      let s=0,t=0;
+      Object.entries(r.balances).forEach(([id,b])=>{const a=accMap[id];const c=a?a.category:'不明';const v=balV(b);t+=v;if(c===cat)s+=v;});
+      return t>0?(s/t*100):0;
+    }),
+    borderColor:CATCOLORS[cat],backgroundColor:CATCOLORS[cat]+'66',fill:true,tension:.3,pointRadius:0,stack:'a'
+  }));
+  new Chart(ctx,{type:'line',data:{labels:wr.map(r=>r.date.slice(0,7)),datasets:ds},options:{
+    responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:true,labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw.toFixed(1)+'%'}}},
+    scales:{y:{stacked:true,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(128,128,128,0.07)'}},x:{ticks:{autoSkip:true,maxTicksLimit:8,font:{size:11}}}}
+  }});
+}
+
+// ===== SETTINGS =====
+function renderCfg(){
+  const cats=[...new Set(D.accounts.map(a=>a.category))];
+  let html='';
+  cats.forEach(cat=>{
+    html+=`<div style="font-size:11px;font-weight:600;color:var(--muted);margin:12px 0 4px;letter-spacing:.04em">${cat}</div>`;
+    D.accounts.filter(a=>a.category===cat).forEach(a=>{
+      const bl=a._broker?(D.stockBrokers||[]).find(s=>s.id===a._broker)?.label||a._broker:'';
+      html+=`<div class="acc-item"><span style="flex:1;font-size:13px">${a.name}${bl?`<span style="font-size:10px;color:var(--muted);margin-left:5px">@ ${bl}</span>`:''}</span>${a.isInvestment?'<span class="lbadge lb-inv">投資</span>':''}<button class="btn-del" onclick="delAccount('${a.id}')">×</button></div>`;
+    });
+  });
+  let sbHtml=`<div style="font-size:11px;font-weight:600;color:var(--muted);margin:12px 0 4px;letter-spacing:.04em">個別株ブローカー</div>`;
+  (D.stockBrokers||[]).forEach(sb=>{sbHtml+=`<div class="acc-item"><span style="flex:1;font-size:13px">${sb.label}</span><button class="btn-del" onclick="delBroker('${sb.id}')">×</button></div>`;});
+  sbHtml+=`<div class="add-row"><input id="new-broker-name" placeholder="証券会社名" style="width:200px"><button class="btn btn-sm" onclick="addBroker()">ブローカー追加</button></div>`;
+  document.getElementById('acc-list').innerHTML=html+sbHtml;
+  const bankOpts=sel=>['<option value="">引落銀行: 未設定</option>'].concat(bankAccounts().map(a=>`<option value="${a.id}"${sel===a.id?' selected':''}>${esc(a.name)}</option>`)).join('');
+  const ccHtml=(D.creditCards||[]).map(c=>`<div class="acc-item"><span style="flex:1;font-size:13px">${esc(c.name)}</span><select onchange="setCCBank('${c.id}',this.value)" style="max-width:160px;padding:5px 6px;border:1px solid var(--bdr);border-radius:var(--rs);background:var(--bg);color:var(--txt);font-size:12px">${bankOpts(c.bank)}</select><button class="btn-del" onclick="delCC('${c.id}')">×</button></div>`).join('')||'<p class="hint">なし</p>';
+  document.getElementById('cc-list').innerHTML=ccHtml;
+  const gi=document.getElementById('goal-input');if(gi)gi.value=D.settings?.goal||'';
+  const sb=document.getElementById('share-btn');
+  if(sb){try{const f=new File(['x'],'x.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))sb.style.display='';}catch(e){}}
+  // sync status
+  const savedAt=localStorage.getItem(KEY+'_savedAt');
+  document.getElementById('sync-status').textContent=savedAt?`最終保存: ${new Date(savedAt).toLocaleString('ja-JP')}`:'';
+}
+function addAccount(){
+  const name=document.getElementById('new-name').value.trim();
+  if(!name){toast('口座名を入力してください','err');return;}
+  D.accounts.push({id:'acc_'+Date.now(),name,category:document.getElementById('new-cat').value,isInvestment:document.getElementById('new-inv').checked});
+  saveData();renderCfg();document.getElementById('new-name').value='';document.getElementById('new-inv').checked=false;
+  toast(name+' を追加しました');
+}
+function delAccount(id){D.accounts=D.accounts.filter(a=>a.id!==id);saveData();renderCfg();toast('削除しました');}
+function addBroker(){
+  const name=document.getElementById('new-broker-name').value.trim();
+  if(!name){toast('証券会社名を入力してください','err');return;}
+  if(!D.stockBrokers)D.stockBrokers=[];
+  D.stockBrokers.push({id:'sb_'+Date.now(),label:name});saveData();renderCfg();toast(name+' を追加しました');
+}
+function delBroker(id){D.stockBrokers=(D.stockBrokers||[]).filter(s=>s.id!==id);saveData();renderCfg();toast('削除しました');}
+function addCC(){
+  const name=document.getElementById('new-cc').value.trim();
+  if(!name){toast('カード名を入力してください','err');return;}
+  D.creditCards.push({id:'cc_'+Date.now(),name});saveData();renderCfg();document.getElementById('new-cc').value='';toast(name+' を追加しました');
+}
+function delCC(id){D.creditCards=D.creditCards.filter(c=>c.id!==id);saveData();renderCfg();toast('削除しました');}
+function exportCSV(){
+  const recs=sortedRecs();
+  const accs=D.accounts.slice();
+  const head=['date','総資産','投資','流動',...accs.map(a=>a.name)];
+  const rows=recs.map(r=>{
+    const t=r._snap.t,i=r._snap.i||0;
+    return [r.date,t,i,t-i,...accs.map(a=>{const b=r.balances?.[a.id];return b===undefined?'':balV(b);})];
+  });
+  const csv='\uFEFF'+[head,...rows].map(row=>row.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='assets_records_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  toast('CSVを書き出しました（Excel/pandasでどうぞ）');
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='assets_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  toast('エクスポートしました');
+}
+function applyImport(d){
+  if(!d||!Array.isArray(d.accounts)||!Array.isArray(d.records)){toast('資産データのJSONではありません','err');return false;}
+  localStorage.setItem(KEY+'_backup',JSON.stringify(D)); // 直前データを退避
+  D=d;
+  if(!D.creditCards)D.creditCards=[];
+  if(!D.monthlyCC)D.monthlyCC={};
+  saveData();renderAll();nav('dash');toast('インポートしました（直前データはバックアップ済み）');
+  return true;
+}
+function importData(el){
+  const r=new FileReader();
+  r.onload=e=>{try{applyImport(JSON.parse(e.target.result));}catch{toast('JSONの形式エラー','err');}};
+  r.readAsText(el.files[0]);el.value='';
+}
+const dataJSON=()=>JSON.stringify(D,null,2);
+async function exportClipboard(){
+  const txt=dataJSON();
+  try{
+    await navigator.clipboard.writeText(txt);
+    toast('JSONをクリップボードにコピーしました ✓');
+  }catch(e){
+    // 非セキュアコンテキスト(file://等)向けフォールバック
+    showModal(`<h3>JSONをコピー</h3>
+      <textarea id="exp-ta" readonly style="width:100%;height:220px;font-size:11px;font-family:monospace;border:1px solid var(--bdr);border-radius:var(--rs);background:var(--bg);color:var(--txt);padding:8px"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+        <button class="btn" onclick="closeModal()">閉じる</button>
+        <button class="btn btn-p" onclick="selectCopyTA()">全選択してコピー</button>
+      </div>`);
+    document.getElementById('exp-ta').value=txt;
+  }
+}
+function selectCopyTA(){
+  const ta=document.getElementById('exp-ta');
+  ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  toast(ok?'コピーしました ✓':'選択済みです。長押し→コピーしてください',ok?'ok':'err');
+}
+async function exportShare(){
+  try{
+    const file=new File([dataJSON()],'assets_'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
+    await navigator.share({files:[file],title:'資産データ'});
+  }catch(e){
+    if(e&&e.name!=='AbortError')toast('この環境では共有できません。「📋 コピー」を使ってください','err');
+  }
+}
+function importPasteModal(){
+  showModal(`<h3>JSONを貼り付けてインポート</h3>
+    <p class="hint" style="margin-bottom:8px">別端末で「📋 コピー」した内容、またはエクスポートJSONの中身を貼り付けてください。現在のデータは自動でバックアップされます。</p>
+    <textarea id="imp-ta" placeholder='{"accounts": ...}' style="width:100%;height:220px;font-size:11px;font-family:monospace;border:1px solid var(--bdr);border-radius:var(--rs);background:var(--bg);color:var(--txt);padding:8px"></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button class="btn" onclick="closeModal()">キャンセル</button>
+      <button class="btn btn-p" onclick="confirmPasteImport()">インポート</button>
+    </div>`);
+}
+function confirmPasteImport(){
+  const v=document.getElementById('imp-ta').value.trim();
+  if(!v){toast('JSONを貼り付けてください','err');return;}
+  try{const d=JSON.parse(v);if(applyImport(d))closeModal();}catch{toast('JSONの形式エラー','err');}
+}
+function resetData(){
+  showModal(`<h3>全データをリセット</h3><p style="font-size:13px;color:var(--muted);margin-bottom:16px">全ての記録と設定が初期状態（サンプルデータ）に戻ります。先にエクスポートしておくことを推奨します。元に戻せません。</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal()">キャンセル</button>
+      <button class="btn btn-danger" onclick="confirmReset()">リセットする</button>
+    </div>`);
+}
+function confirmReset(){D=JSON.parse(JSON.stringify(SEED));saveData();closeModal();renderAll();nav('dash');toast('リセットしました');}
+
+// ===== MODAL =====
+function showModal(html){document.getElementById('modal-root').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;}
+function closeModal(){document.getElementById('modal-root').innerHTML='';}
+
+// ===== TOAST =====
+function toast(msg,type='ok'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.style.background=type==='err'?'#d94040':'#1a1a18';
+  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ===== INIT =====
+loadData();
+renderDash();
+</script>
+</body>
+</html>
