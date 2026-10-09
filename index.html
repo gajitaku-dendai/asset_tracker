@@ -123,6 +123,10 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
 </style>
 </head>
 <body>
+<div id="upd-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:250;background:var(--accent);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;font-size:13px;align-items:center;gap:10px">
+  <span style="flex:1">新しいバージョンがあります</span>
+  <button class="btn btn-sm" onclick="applyUpdate()" style="background:#fff;color:var(--accent);border-color:#fff">更新する</button>
+</div>
 <nav class="nav">
   <div class="brand">💰 資産管理</div>
   <button class="nbtn on" data-nav="dash" onclick="nav('dash')">ダッシュ</button>
@@ -294,6 +298,7 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
     </div>
     <p class="hint">iPhoneのHTMLビューアアプリ等でファイル保存が効かない場合は「📋 コピー」→メモ/OneDrive等に貼り付け、取り込む側で「📋 貼り付けインポート」を使ってください。</p>
     <p class="hint" id="sync-status"></p>
+    <p class="hint">バージョン <span id="app-ver" class="tn"></span>　<button class="btn-lnk" onclick="checkUpdate(true)">更新を確認</button></p>
     <details style="margin-top:8px">
       <summary style="font-size:13px;cursor:pointer;color:var(--accent)">PC ⇄ スマホでデータ同期する方法</summary>
       <div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7">
@@ -1366,9 +1371,32 @@ function toast(msg,type='ok'){
   el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);
 }
 
+// ===== UPDATE CHECK =====
+// ホーム画面アプリはHTMLを強くキャッシュするため、公開中のHTMLとバージョンを比較して更新を促す
+const APP_VERSION='2026.10.09-2';
+let _remoteVer=null,_lastCheck=0;
+async function checkUpdate(manual){
+  if(!/^https?:$/.test(location.protocol)){if(manual)toast('ローカルファイルでは確認できません','err');return;}
+  if(!manual&&Date.now()-_lastCheck<60000)return;
+  _lastCheck=Date.now();
+  try{
+    const res=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});
+    const m=(await res.text()).match(/const APP_VERSION='([^']+)'/);
+    if(m&&m[1]!==APP_VERSION){_remoteVer=m[1];document.getElementById('upd-banner').style.display='flex';}
+    else if(manual)toast('最新です（'+APP_VERSION+'）');
+  }catch(e){if(manual)toast('確認できませんでした（オフライン？）','err');}
+}
+async function applyUpdate(){
+  try{await fetch(location.pathname,{cache:'reload'});}catch(e){}
+  location.replace(location.pathname+'?v='+encodeURIComponent(_remoteVer||Date.now()));
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(false);});
+
 // ===== INIT =====
 loadData();
 renderDash();
+document.getElementById('app-ver').textContent=APP_VERSION;
+setTimeout(()=>checkUpdate(false),1500);
 </script>
 </body>
 </html>
