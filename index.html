@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -110,7 +110,8 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
 .bottomnav{display:none}
 @media(max-width:559px){
   .nav{display:none}
-  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  body{padding-top:env(safe-area-inset-top);padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  #form-preview,#cc-total-preview{bottom:calc(62px + env(safe-area-inset-bottom)) !important;z-index:40}
   .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surf);border-top:1px solid var(--bdr);z-index:100;padding-bottom:env(safe-area-inset-bottom)}
   .bnb{flex:1;border:none;background:none;color:var(--muted);font-size:10px;padding:7px 0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:manipulation}
   .bnb .ic{font-size:17px;line-height:1}
@@ -821,6 +822,8 @@ function buildFormBody(prefill){
     if(i>=0&&i<inputs.length-1){e.preventDefault();inputs[i+1].focus();}
   };
   // Prefill stocks from broker accounts
+  const brokerIds=new Set(D.accounts.filter(a=>a._broker).map(a=>a.id));
+  const stockRec=prefill?null:[...sortedRecs()].reverse().find(r=>r.date!==editingDate&&r.balances&&Object.keys(r.balances).some(id=>brokerIds.has(id)));
   sbs.forEach(sb=>{
     formStocks[sb.id]=[];
     if(prefill){
@@ -828,9 +831,16 @@ function buildFormBody(prefill){
         const pv=prefill.balances?.[a.id];
         if(pv!==undefined)formStocks[sb.id].push({tid:++_tid,name:a.name,amount:balV(pv),gain:gainV(pv)||'',aid:a.id});
       });
+    } else if(stockRec){
+      // 銘柄を含む最新記録の銘柄だけ名前を並べる（売却済みは出ない）。値は空欄で、空のまま保存した行は記録されない
+      D.accounts.filter(a=>a._broker===sb.id).forEach(a=>{
+        const pv=stockRec.balances?.[a.id];
+        if(pv!==undefined)formStocks[sb.id].push({tid:++_tid,name:a.name,amount:'',gain:'',aid:a.id,ph:'前回 '+balV(pv).toLocaleString()});
+      });
     }
     renderSrows(sb.id);
   });
+  updateFormPreview();
 }
 function renderSrows(sid){
   const el=document.getElementById('srows-'+sid);if(!el)return;
@@ -839,7 +849,7 @@ function renderSrows(sid){
   el.innerHTML=rows.map(r=>`<div class="srow">
     <input class="sname" type="text" placeholder="銘柄名" value="${r.name}" oninput="updS('${sid}',${r.tid},'name',this.value)">
     <input class="fgain" type="number" inputmode="numeric" placeholder="損益" value="${r.gain??''}" oninput="updS('${sid}',${r.tid},'gain',this.value)">
-    <input class="finput" type="number" inputmode="numeric" placeholder="評価額" value="${r.amount??''}" oninput="updS('${sid}',${r.tid},'amount',this.value);updateFormPreview()">
+    <input class="finput" type="number" inputmode="numeric" placeholder="${r.ph||'評価額'}" value="${r.amount??''}" oninput="updS('${sid}',${r.tid},'amount',this.value);updateFormPreview()">
     <button class="btn-del" onclick="rmSrow('${sid}',${r.tid})">×</button></div>`).join('');
 }
 function addSrow(sid){if(!formStocks[sid])formStocks[sid]=[];formStocks[sid].push({tid:++_tid,name:'',amount:'',gain:''});renderSrows(sid);}
@@ -877,25 +887,29 @@ function confirmDeleteRecord(date){
 }
 function updateFormPreview(){
   let total=0,inv=0;
+  const prevR=[...sortedRecs()].reverse().find(r=>r.date!==editingDate&&r.balances&&Object.keys(r.balances).length>0);
+  const pb=id=>{const v=prevR?.balances?.[id];return v===undefined?0:balV(v);};
+  let prevSum=0;const filled=new Set();
   D.accounts.forEach(a=>{
     if(a._broker)return;
     const bEl=document.getElementById('b-'+a.id);
-    if(bEl&&bEl.value!==''){const v=+bEl.value;total+=v;if(a.isInvestment)inv+=v;}
+    if(bEl&&bEl.value!==''){const v=+bEl.value;total+=v;if(a.isInvestment)inv+=v;prevSum+=pb(a.id);filled.add(a.id);}
   });
   (D.stockBrokers||[]).forEach(sb=>{
     (formStocks[sb.id]||[]).forEach(row=>{
-      if(row.amount!==''&&row.amount!=null){const v=+row.amount;total+=v;inv+=v;}
+      if(row.amount!==''&&row.amount!=null){const v=+row.amount;total+=v;inv+=v;if(row.aid){prevSum+=pb(row.aid);filled.add(row.aid);}}
     });
   });
+  const missing=prevR?Object.keys(prevR.balances).filter(id=>!filled.has(id)).length:0;
   const el=document.getElementById('form-preview-val');
   if(!el)return;
   if(total===0){el.textContent='—';return;}
   const invPct=total?Math.round(inv/total*100):0;
-  const prevR=[...sortedRecs()].reverse().find(r=>r.date!==editingDate&&r.balances&&Object.keys(r.balances).length>0);
   let diffHtml='';
   if(prevR){
-    const df=total-prevR._snap.t;
-    diffHtml=` <span class="${df>=0?'up':'dn'}" style="font-size:12px">前回比 ${df>=0?'+':''}${Math.round(df).toLocaleString()}</span>`;
+    const df=total-prevSum;
+    diffHtml=` <span class="${df>=0?'up':'dn'}" style="font-size:12px">${missing?'入力分の':''}前回比 ${df>=0?'+':''}${Math.round(df).toLocaleString()}</span>`;
+    if(missing)diffHtml+=` <span style="color:var(--amber);font-size:11px">未入力${missing}件</span>`;
   }
   el.innerHTML=`${Math.round(total).toLocaleString()}円${diffHtml} <span style="color:var(--muted);font-weight:400;font-size:12px">（投資 ${invPct}%）</span>`;
 }
@@ -941,10 +955,9 @@ function saveRecord(){
 }
 function clearForm(){
   D.accounts.forEach(a=>{const b=document.getElementById('b-'+a.id),g=document.getElementById('g-'+a.id);if(b)b.value='';if(g)g.value='';});
-  formStocks={};(D.stockBrokers||[]).forEach(sb=>{formStocks[sb.id]=[];renderSrows(sb.id);});
   document.getElementById('ow-warn').style.display='none';
   editingDate=null;
-  updateFormPreview();
+  buildFormBody();
 }
 
 // ===== ANALYZE =====
