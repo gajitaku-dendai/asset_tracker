@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="資産管理">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%221%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%231a3aa8%22/%3E%3Cstop offset=%221%22 stop-color=%22%235a8cff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 fill=%22url%28%23g%29%22/%3E%3Cg fill=%22%23fff%22%3E%3Crect x=%22110%22 y=%22330%22 width=%2276%22 height=%2290%22 rx=%2218%22 opacity=%22.5%22/%3E%3Crect x=%22218%22 y=%22276%22 width=%2276%22 height=%22144%22 rx=%2218%22 opacity=%22.75%22/%3E%3Crect x=%22326%22 y=%22222%22 width=%2276%22 height=%22198%22 rx=%2218%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%2226%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M114 240 208 166 262 202 376 108%22/%3E%3Cpath d=%22M312 100h72v70%22/%3E%3C/g%3E%3C/svg%3E">
 <title>資産管理</title>
 <style>
 :root{--bg:#f5f4f0;--surf:#fff;--surf2:#f8f7f3;--bdr:#e5e4df;--txt:#1a1a18;--muted:#787874;--accent:#3b6ff5;--grn:#179466;--red:#d94040;--amber:#c47c14;--r:12px;--rs:7px}
@@ -42,6 +45,9 @@ body{font-family:-apple-system,'Helvetica Neue',sans-serif;background:var(--bg);
 .rec-table{width:100%;border-collapse:collapse;font-size:13px}
 .rec-table th{text-align:left;padding:8px 9px;border-bottom:2px solid var(--bdr);font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
 .rec-table td{padding:9px 9px;border-bottom:1px solid var(--bdr)}
+.rec-table th,.rec-table td{white-space:nowrap}
+.rec-table .detail-row td{white-space:normal}
+.rdelta{font-size:11px;margin-left:6px}
 .rec-table .dr{cursor:pointer}
 .rec-table .dr:active td{background:var(--surf2)}
 .detail-row td{background:var(--surf2)!important;padding:0!important}
@@ -62,11 +68,25 @@ body{font-family:-apple-system,'Helvetica Neue',sans-serif;background:var(--bg);
 .fs-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 0;border-bottom:1px solid var(--bdr);margin-bottom:2px}
 .frow{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--bdr)}
 .frow:last-child{border-bottom:none}
-.flabel{flex:1;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flabel{flex:1;font-size:13px;min-width:0;overflow:hidden}
+.fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsub{font-size:11px;color:var(--muted);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsub:empty{display:none}
 .finput,.fgain{padding:7px 8px;border:1px solid var(--bdr);border-radius:var(--rs);background:var(--bg);color:var(--txt);font-size:15px;text-align:right;-webkit-appearance:none}
-.finput{width:115px}.fgain{width:85px}
-@media(max-width:400px){.finput{width:95px}.fgain{width:72px}}
+.finput{width:112px}.fgain{width:94px;padding-left:31px;font-size:14px}
+@media(max-width:400px){.finput{width:98px}.fgain{width:88px}}
 .finput:focus,.fgain:focus{outline:none;border-color:var(--accent)}
+.finput::placeholder,.fgain::placeholder{font-size:12px;color:var(--muted);opacity:.75}
+.gwrap{position:relative;display:inline-flex;flex-shrink:0}
+.sgn{position:absolute;left:1px;top:1px;bottom:1px;width:26px;border:none;border-right:1px solid var(--bdr);border-radius:6px 0 0 6px;background:var(--surf2);color:var(--muted);font-size:14px;line-height:1;padding:0;cursor:pointer;touch-action:manipulation}
+.sgn.neg{background:var(--red);color:#fff;border-right-color:var(--red)}
+.fgain.up{color:var(--grn)}.fgain.dn{color:var(--red)}
+.slabel{flex:1;min-width:0;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.note{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--muted);background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:7px 10px;margin-bottom:8px}
+.note.warn{color:var(--amber)}
+.note .btn-lnk{flex-shrink:0}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.grp-l{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin:2px 0 6px}
 .ss{background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:10px 12px;margin-bottom:8px}
 .ss-title{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
 .srow{display:flex;align-items:center;gap:5px;margin-bottom:6px}
@@ -114,7 +134,12 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
   #form-preview,#cc-total-preview{bottom:calc(62px + env(safe-area-inset-bottom)) !important;z-index:40}
   .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surf);border-top:1px solid var(--bdr);z-index:100;padding-bottom:env(safe-area-inset-bottom)}
   .bnb{flex:1;border:none;background:none;color:var(--muted);font-size:10px;padding:7px 0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:manipulation}
-  .bnb .ic{font-size:17px;line-height:1}
+  .bnb .ic{display:flex;align-items:center;justify-content:center;width:30px;height:26px}
+  .bnb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .bnb[data-nav="add"] .ic{width:40px;border-radius:9px;background:var(--accent);color:#fff}
+  .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
+  .rec-table{font-size:12.5px}.rec-table th,.rec-table td{padding:9px 7px}
+  .rdelta{display:block;margin-left:0}
   .bnb.on{color:var(--accent);font-weight:600}
 }
 .spark{display:block;margin-top:5px;width:100%;height:24px;opacity:.85}
@@ -128,7 +153,7 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
   <button class="btn btn-sm" onclick="applyUpdate()" style="background:#fff;color:var(--accent);border-color:#fff">更新する</button>
 </div>
 <nav class="nav">
-  <div class="brand">💰 資産管理</div>
+  <div class="brand">資産管理</div>
   <button class="nbtn on" data-nav="dash" onclick="nav('dash')">ダッシュ</button>
   <button class="nbtn" data-nav="recs" onclick="nav('recs')">記録一覧</button>
   <button class="nbtn" data-nav="add" onclick="nav('add')">記録追加</button>
@@ -137,12 +162,12 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
   <button class="nbtn" data-nav="cfg" onclick="nav('cfg')">設定</button>
 </nav>
 <div class="bottomnav">
-  <button class="bnb on" data-nav="dash" onclick="nav('dash')"><span class="ic">📊</span>ダッシュ</button>
-  <button class="bnb" data-nav="recs" onclick="nav('recs')"><span class="ic">📋</span>記録</button>
-  <button class="bnb" data-nav="add" onclick="nav('add')"><span class="ic">➕</span>追加</button>
-  <button class="bnb" data-nav="cc" onclick="nav('cc')"><span class="ic">💳</span>引落</button>
-  <button class="bnb" data-nav="analyze" onclick="nav('analyze')"><span class="ic">📈</span>分析</button>
-  <button class="bnb" data-nav="cfg" onclick="nav('cfg')"><span class="ic">⚙️</span>設定</button>
+  <button class="bnb on" data-nav="dash" onclick="nav('dash')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20v-6M12 20V5M18 20v-9"/></svg></span>ダッシュ</button>
+  <button class="bnb" data-nav="recs" onclick="nav('recs')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>記録</button>
+  <button class="bnb" data-nav="add" onclick="nav('add')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></span>追加</button>
+  <button class="bnb" data-nav="cc" onclick="nav('cc')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></span>引落</button>
+  <button class="bnb" data-nav="analyze" onclick="nav('analyze')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 7-7M15 8h5v5"/></svg></span>分析</button>
+  <button class="bnb" data-nav="cfg" onclick="nav('cfg')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></span>設定</button>
 </div>
 
 <div id="p-dash" class="page on">
@@ -197,7 +222,7 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
   </div>
   <div class="card" style="padding:0;overflow:hidden">
     <table class="rec-table">
-      <thead><tr><th>日付</th><th>総資産</th><th>投資</th><th id="rec-liq-h">流動</th><th style="text-align:center">明細</th></tr></thead>
+      <thead><tr><th>日付</th><th>総資産</th><th>投資</th><th id="rec-liq-h">流動</th><th></th></tr></thead>
       <tbody id="rec-tbody"></tbody>
     </table>
   </div>
@@ -205,17 +230,21 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
 
 <div id="p-add" class="page">
   <div class="card">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
       <label style="font-size:14px;font-weight:500">記録日</label>
       <input type="date" id="rec-date" onchange="onDateChange()">
-      <span id="ow-warn" class="warn" style="display:none">⚠ 上書きされます</span>
-      <button class="btn-lnk" id="copy-last" onclick="copyLastRecord()" style="margin-left:auto">前回値をコピー</button>
+      <button class="btn-lnk" id="copy-last" onclick="copyLastRecord()" style="margin-left:auto">空欄に前回値</button>
     </div>
-    <p class="hint">投資口座には損益も入力できます（任意）。前回値コピーで入力を時短できます。</p>
-    <div id="form-body" oninput="updateFormPreview()"></div>
-    <div id="form-preview" style="position:sticky;bottom:0;background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:10px 12px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:13px">
-      <span style="color:var(--muted)">入力中の合計</span>
-      <span class="tn" id="form-preview-val" style="font-weight:600">—</span>
+    <div id="ow-warn" class="note warn" style="display:none"></div>
+    <div id="draft-note" class="note" style="display:none"></div>
+    <p class="hint">入力は自動で下書き保存され、タブを切り替えても残ります。損益のマイナスは「±」をタップ。</p>
+    <div id="form-body" oninput="onFormInput(event)"></div>
+    <div id="form-preview" style="position:sticky;bottom:0;background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:9px 12px;margin-top:14px;font-size:13px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+        <span style="color:var(--muted)">入力中の合計</span>
+        <span class="tn" id="form-preview-val" style="font-weight:600;font-size:15px">—</span>
+      </div>
+      <div class="tn" id="form-preview-sub" style="font-size:11px;color:var(--muted);text-align:right"></div>
     </div>
     <div style="display:flex;gap:8px;margin-top:12px">
       <button class="btn btn-p" onclick="saveRecord()">保存</button>
@@ -229,8 +258,9 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
       <label style="font-size:14px;font-weight:500">対象月</label>
       <input type="month" id="cc-month" onchange="renderCCForm()">
-      <button class="btn-lnk" onclick="copyPrevCCMonth()" style="margin-left:auto">前月値をコピー</button>
+      <button class="btn-lnk" onclick="copyPrevCCMonth()" style="margin-left:auto">空欄に前月値</button>
     </div>
+    <div id="cc-draft-note" class="note" style="display:none"></div>
     <p class="hint">クレカ引き落としは月単位で管理します。同じ月内の記録には、ここで入力した引き落とし額が共通で適用されます。カードに引落銀行を設定（設定タブ）すると、下に銀行ごとの合算と残高チェックが表示されます。</p>
     <div id="cc-form-body"></div>
     <div id="cc-total-preview" style="position:sticky;bottom:0;background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:10px 12px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:13px">
@@ -239,7 +269,7 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
     </div>
     <div style="display:flex;gap:8px;margin-top:12px">
       <button class="btn btn-p" onclick="saveCCMonth()">保存</button>
-      <button class="btn" onclick="renderCCForm()">リセット</button>
+      <button class="btn" onclick="resetCCForm()">リセット</button>
     </div>
   </div>
   <div class="card">
@@ -255,48 +285,20 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
 
 <div id="p-cfg" class="page">
   <div class="card">
-    <div class="sec-h"><h3>口座・資産</h3></div>
-    <p class="hint">削除しても過去の記録には影響しません。</p>
-    <div id="acc-list"></div>
-    <div class="add-row">
-      <input id="new-name" placeholder="口座名" style="width:140px">
-      <select id="new-cat"><option>銀行</option><option>証券</option><option>ポイント</option><option>電子マネー</option><option>現金</option></select>
-      <label style="font-size:13px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="new-inv"> 投資系</label>
-      <button class="btn btn-sm" onclick="addAccount()">追加</button>
-    </div>
-  </div>
-  <div class="card">
-    <div class="sec-h"><h3>クレジットカード</h3></div>
-    <p class="hint">引落銀行を設定すると「月次引落」タブで銀行ごとの合算・残高チェックができます。</p>
-    <div id="cc-list"></div>
-    <div class="add-row">
-      <input id="new-cc" placeholder="カード名" style="width:200px">
-      <button class="btn btn-sm" onclick="addCC()">追加</button>
-    </div>
-  </div>
-  <div class="card">
-    <div class="sec-h"><h3>目標資産</h3></div>
-    <p class="hint">設定するとダッシュボードに進捗バー、分析タブに到達予測が表示されます。</p>
-    <div class="add-row">
-      <input id="goal-input" type="number" inputmode="numeric" placeholder="例: 5000000" style="width:150px">
-      <span style="font-size:13px;color:var(--muted)">円</span>
-      <button class="btn btn-sm btn-p" onclick="saveGoal()">保存</button>
-      <button class="btn btn-sm" onclick="clearGoal()">解除</button>
-    </div>
-  </div>
-  <div class="card">
     <div class="sec-h"><h3>データ管理 / 同期</h3></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <button class="btn" onclick="exportData()">📥 ファイルに保存</button>
-      <button class="btn" onclick="exportClipboard()">📋 コピー</button>
-      <button class="btn" id="share-btn" onclick="exportShare()" style="display:none">📤 共有シート</button>
-      <button class="btn" onclick="exportCSV()">📊 CSV</button>
+    <div class="grp-l">書き出し</div>
+    <div class="btn-grid">
+      <button class="btn" onclick="exportClipboard()">コピー</button>
+      <button class="btn" onclick="exportData()">ファイルに保存</button>
+      <button class="btn" id="share-btn" onclick="exportShare()" style="display:none">共有シート</button>
+      <button class="btn" onclick="exportCSV()">CSV（表計算用）</button>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <label class="btn" style="cursor:pointer">📁 ファイルからインポート<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>
-      <button class="btn" onclick="importPasteModal()">📋 貼り付けインポート</button>
+    <div class="grp-l">取り込み</div>
+    <div class="btn-grid">
+      <button class="btn" onclick="importPasteModal()">貼り付け</button>
+      <label class="btn" style="cursor:pointer;text-align:center">ファイルから<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>
     </div>
-    <p class="hint">iPhoneのHTMLビューアアプリ等でファイル保存が効かない場合は「📋 コピー」→メモ/OneDrive等に貼り付け、取り込む側で「📋 貼り付けインポート」を使ってください。</p>
+    <p class="hint">端末間の受け渡しは、書き出し「コピー」→メモやLINEのKeepに貼り付け→取り込む側で「貼り付け」が確実です。</p>
     <p class="hint" id="sync-status"></p>
     <p class="hint">バージョン <span id="app-ver" class="tn"></span>　<button class="btn-lnk" onclick="checkUpdate(true)">更新を確認</button></p>
     <details style="margin-top:8px">
@@ -311,6 +313,36 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
     </details>
     <div style="margin-top:12px;border-top:1px solid var(--bdr);padding-top:12px">
       <button class="btn btn-danger btn-sm" onclick="resetData()">全データを初期状態に戻す</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-h"><h3>目標資産</h3></div>
+    <p class="hint">設定するとダッシュボードに進捗バー、分析タブに到達予測が表示されます。</p>
+    <div class="add-row">
+      <input id="goal-input" type="number" inputmode="numeric" placeholder="例: 5000000" style="width:150px">
+      <span style="font-size:13px;color:var(--muted)">円</span>
+      <button class="btn btn-sm btn-p" onclick="saveGoal()">保存</button>
+      <button class="btn btn-sm" onclick="clearGoal()">解除</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-h"><h3>クレジットカード</h3></div>
+    <p class="hint">引落銀行を設定すると「月次引落」タブで銀行ごとの合算・残高チェックができます。</p>
+    <div id="cc-list"></div>
+    <div class="add-row">
+      <input id="new-cc" placeholder="カード名" style="width:200px">
+      <button class="btn btn-sm" onclick="addCC()">追加</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-h"><h3>口座・資産</h3></div>
+    <p class="hint">削除しても過去の記録には影響しません。</p>
+    <div id="acc-list"></div>
+    <div class="add-row">
+      <input id="new-name" placeholder="口座名" style="width:140px">
+      <select id="new-cat"><option>銀行</option><option>証券</option><option>ポイント</option><option>電子マネー</option><option>現金</option></select>
+      <label style="font-size:13px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="new-inv"> 投資系</label>
+      <button class="btn btn-sm" onclick="addAccount()">追加</button>
     </div>
   </div>
 </div>
@@ -339,6 +371,13 @@ function saveData(){
 const fmt=v=>Math.round(v/10000).toLocaleString()+'万';
 const fmtYen=v=>(v>=0?'+':'')+Math.round(v).toLocaleString()+'円';
 const fmtAbs=v=>Math.round(Math.abs(v)).toLocaleString()+'円';
+const pad2=n=>String(n).padStart(2,'0');
+// 端末のローカル日付（toISOStringはUTCなので、日本時間の朝9時前は前日になってしまう）
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
+const fmtTs=ts=>{const t=new Date(ts);return (t.getMonth()+1)+'/'+t.getDate()+' '+pad2(t.getHours())+':'+pad2(t.getMinutes());};
+const lsGet=k=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):null;}catch(e){return null;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
 // 値域に応じて軸・ツールチップの単位を自動選択
 function pickScale(maxAbs){
   if(maxAbs>=1e7) return {div:1e8,suf:'億',dec:2};
@@ -513,7 +552,7 @@ function renderDash(){
   const recs=sortedRecs();
   if(!recs.length){
     document.getElementById('m-cards').innerHTML='';
-    document.getElementById('goal-card').innerHTML='<div class="card"><p class="hint">まだ記録がありません。「記録追加」から入力するか、「設定 → 📋 貼り付けインポート」で既存データを取り込んでください。</p></div>';
+    document.getElementById('goal-card').innerHTML='<div class="card"><p class="hint">まだ記録がありません。「記録追加」から入力するか、「設定 → 取り込み → 貼り付け」で既存データを取り込んでください。</p></div>';
     if(chartMain){chartMain.destroy();chartMain=null;}
     document.getElementById('chart-leg').innerHTML='';
     return;
@@ -718,7 +757,7 @@ function renderRecs(){
     const hasDet=rec.balances&&Object.keys(rec.balances).length>0;
     const cc=ccOfRecord(rec);
     const dlt=deltaMap[rec.date];
-    const dltHtml=dlt==null?'':`<span style="font-size:11px;margin-left:6px" class="${dlt>=0?'up':'dn'}">${dlt>=0?'▲':'▼'}${fmt(Math.abs(dlt))}</span>`;
+    const dltHtml=dlt==null?'':`<span class="rdelta ${dlt>=0?'up':'dn'}">${dlt>=0?'▲':'▼'}${fmt(Math.abs(dlt))}</span>`;
     const ccBadge=(netMode&&cc>0)?`<span style="font-size:10px;color:var(--red);margin-left:5px">-${fmtAbs(cc)}</span>`:'';
     rows+=`<tr class="dr" onclick="toggleDet('${rec.date}')">
       <td><strong>${rec.date}</strong>${rec._l?'<span class="lbadge lb-legacy">旧</span>':''}</td>
@@ -775,36 +814,167 @@ function detailHTML(rec){
 }
 
 // ===== ADD / EDIT FORM =====
-let formStocks={},_tid=0,editingDate=null;
+let formStocks={},_tid=0,editingDate=null,_confirmFn=null;
+const DRAFT_KEY=KEY+'_draft',CC_DRAFT_KEY=KEY+'_ccdraft';
+const hasBal=r=>r.balances&&Object.keys(r.balances).length>0;
+function confirmModal(title,msg,okLabel,fn,danger){
+  _confirmFn=fn;
+  showModal(`<h3>${title}</h3><p style="font-size:13px;color:var(--muted);margin-bottom:16px">${msg}</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal()">キャンセル</button>
+      <button class="btn ${danger?'btn-danger':'btn-p'}" onclick="closeModal();_confirmFn&&_confirmFn()">${okLabel}</button>
+    </div>`);
+}
+// 「前回」として参照する記録: 入力中の日付より前で直近のもの（なければ最新）。編集中の記録自身は除く
+function refRecord(pred){
+  const date=document.getElementById('rec-date').value||editingDate||todayStr();
+  const recs=sortedRecs().filter(r=>r.date!==editingDate&&hasBal(r)&&(!pred||pred(r)));
+  if(!recs.length)return null;
+  const before=recs.filter(r=>r.date<date);
+  return before.length?before[before.length-1]:recs[recs.length-1];
+}
+// ---- フォーム状態 {b:{口座ID:残高}, g:{口座ID:損益}, stocks:{ブローカーID:[行]}} ----
+function recToState(rec){
+  const st={b:{},g:{},stocks:{}};
+  D.accounts.forEach(a=>{
+    const pv=rec.balances?.[a.id];if(pv===undefined)return;
+    if(a._broker){(st.stocks[a._broker]=st.stocks[a._broker]||[]).push({name:a.name,amount:String(balV(pv)),gain:gainV(pv)?String(gainV(pv)):'',aid:a.id});}
+    else{st.b[a.id]=String(balV(pv));if(gainV(pv))st.g[a.id]=String(gainV(pv));}
+  });
+  return st;
+}
+function collectState(){
+  const st={b:{},g:{},stocks:{},full:true,date:document.getElementById('rec-date').value,editingDate};
+  D.accounts.forEach(a=>{
+    if(a._broker)return;
+    const b=document.getElementById('b-'+a.id),g=document.getElementById('g-'+a.id);
+    if(b&&b.value!=='')st.b[a.id]=b.value;
+    if(g&&g.value!=='')st.g[a.id]=g.value;
+  });
+  const s=v=>v===null||v===undefined?'':String(v);
+  (D.stockBrokers||[]).forEach(sb=>{st.stocks[sb.id]=(formStocks[sb.id]||[]).map(r=>({name:r.name||'',amount:s(r.amount),gain:s(r.gain),aid:r.aid}));});
+  return st;
+}
+function stateHasContent(st){
+  if(Object.keys(st.b||{}).length||Object.keys(st.g||{}).length)return true;
+  return Object.values(st.stocks||{}).some(rows=>rows.some(r=>r.amount!==''||r.gain!==''||(!r.aid&&r.name)));
+}
+// 保存される内容だけを取り出して比較用の文字列にする
+function stateSig(st){
+  const b=Object.keys(st.b).sort().map(id=>[id,+st.b[id],st.g[id]!==undefined&&st.g[id]!==''?+st.g[id]:null]);
+  const s=[];
+  Object.keys(st.stocks||{}).forEach(sid=>(st.stocks[sid]||[]).forEach(r=>{if(r.amount===''||!r.name)return;s.push([sid+'/'+(r.aid||r.name.trim()),+r.amount,r.gain!==''?+r.gain:null]);}));
+  s.sort((x,y)=>x[0]<y[0]?-1:1);
+  return JSON.stringify([b,s]);
+}
+function formDirty(st){
+  if(!editingDate)return stateHasContent(st);
+  const rec=D.records.find(r=>r.date===editingDate);
+  return !!rec&&(st.date!==editingDate||stateSig(st)!==stateSig(recToState(rec)));
+}
+// ---- 下書き（入力のたびに自動保存。タブ切替・アプリ終了後も復元される） ----
+function saveDraft(){
+  const st=collectState();
+  if(formDirty(st)){st.ts=Date.now();lsSet(DRAFT_KEY,st);setDraftNote(st.ts);}
+  else{lsDel(DRAFT_KEY);setDraftNote(0);}
+}
+function setDraftNote(ts){
+  const n=document.getElementById('draft-note');if(!n)return;
+  if(!ts){n.style.display='none';return;}
+  n.style.display='';
+  n.innerHTML=`<span>下書きを自動保存しました（${fmtTs(ts)}）</span><button class="btn-lnk" onclick="clearForm()">破棄</button>`;
+}
+function updateFormHeader(){
+  const date=document.getElementById('rec-date').value,w=document.getElementById('ow-warn');
+  if(editingDate){
+    w.style.display='';
+    w.innerHTML=`<span>✎ ${esc(editingDate)} を編集中${date&&date!==editingDate?'（日付を '+esc(date)+' に変更）':''}</span><button class="btn-lnk" onclick="clearForm()">やめる</button>`;
+  }else if(D.records.some(r=>r.date===date)){
+    w.style.display='';
+    w.innerHTML=`<span>この日の記録が既にあります</span><button class="btn-lnk" onclick="editRecord('${esc(date)}')">その記録を編集</button>`;
+  }else w.style.display='none';
+}
 function renderForm(){
-  editingDate=null;
-  document.getElementById('rec-date').value=new Date().toISOString().slice(0,10);
-  document.getElementById('ow-warn').style.display='none';
-  formStocks={};(D.stockBrokers||[]).forEach(sb=>formStocks[sb.id]=[]);
-  buildFormBody();
+  const d=lsGet(DRAFT_KEY);
+  if(d&&d.b&&d.stocks){
+    editingDate=d.editingDate&&D.records.some(r=>r.date===d.editingDate)?d.editingDate:null;
+    document.getElementById('rec-date').value=d.date||todayStr();
+    buildFormBody(d);
+    setDraftNote(d.ts||Date.now());
+  }else{
+    editingDate=null;
+    document.getElementById('rec-date').value=todayStr();
+    buildFormBody();
+    setDraftNote(0);
+  }
+  updateFormHeader();
 }
 function onDateChange(){
-  const date=document.getElementById('rec-date').value;
-  document.getElementById('ow-warn').style.display=D.records.some(r=>r.date===date)?'':'none';
+  buildFormBody(collectState()); // 「前回」の基準が日付で変わるので、入力値を保ったまま描き直す
+  updateFormHeader();
+  saveDraft();
 }
-function buildFormBody(prefill){
-  const prevRec=[...sortedRecs()].reverse().find(r=>r.date!==editingDate&&r.balances&&Object.keys(r.balances).length>0);
+// 損益欄: テンキーにマイナスが無いので ± ボタンで符号を切り替える
+function gainField(attrs,val){
+  val=val===null||val===undefined?'':String(val);
+  const neg=val!==''&&+val<0,pos=val!==''&&+val>0;
+  return `<span class="gwrap"><button type="button" class="sgn${neg?' neg':''}" tabindex="-1" onclick="flipSign(this)" aria-label="プラスマイナス切替">${neg?'−':'±'}</button><input class="fgain${neg?' dn':pos?' up':''}" type="number" inputmode="numeric" placeholder="損益" ${attrs} value="${esc(val)}"></span>`;
+}
+function paintGain(el){
+  const v=el.value===''?0:+el.value,btn=el.previousElementSibling;
+  const neg=v<0||(el.value===''&&!!el.dataset.neg);
+  el.classList.toggle('dn',v<0);el.classList.toggle('up',v>0);
+  if(btn){btn.classList.toggle('neg',neg);btn.textContent=neg?'−':'±';}
+}
+function flipSign(btn){
+  const el=btn.nextElementSibling;
+  if(el.value===''||+el.value===0){ // 未入力なら「次に打つ数字をマイナスにする」予約
+    if(el.dataset.neg)delete el.dataset.neg;else el.dataset.neg='1';
+    paintGain(el);el.focus();return;
+  }
+  el.value=String(-el.value);
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function onFormInput(e){
+  const el=e.target;
+  if(el.classList&&el.classList.contains('fgain')){
+    if(el.dataset.neg&&el.value!==''&&+el.value>0){
+      delete el.dataset.neg;el.value=String(-el.value);
+      el.dispatchEvent(new Event('input',{bubbles:true}));return; // 符号を付け直した値で処理し直す
+    }
+    paintGain(el);
+  }
+  updateRowDiffs();updateFormPreview();saveDraft();
+}
+function updateRowDiffs(){
+  document.querySelectorAll('#form-body .fsub').forEach(d=>{
+    const prev=d.dataset.prev,b=document.getElementById('b-'+d.dataset.acc);
+    const filled=b&&b.value!=='';
+    if(prev===''){d.textContent=filled?'前回の記録なし':'';return;}
+    let h='前回 '+(+prev).toLocaleString();
+    if(filled){
+      const df=+b.value-+prev;
+      h+=df===0?' <span>±0</span>':` <span class="${df>0?'up':'dn'}">${df>0?'+':'-'}${Math.abs(df).toLocaleString()}</span>`;
+    }
+    d.innerHTML=h;
+  });
+}
+function buildFormBody(st){
+  st=st||{b:{},g:{},stocks:{}};
+  const prevRec=refRecord();
   const cats=[...new Set(D.accounts.map(a=>a.category))];
   let html='';
   cats.forEach(cat=>{
     const accs=D.accounts.filter(a=>a.category===cat&&!a._broker);
     if(!accs.length)return;
-    html+=`<div style="margin-bottom:16px"><div class="fs-title">${cat}</div>`;
+    html+=`<div style="margin-bottom:16px"><div class="fs-title">${esc(cat)}</div>`;
     accs.forEach(a=>{
-      const pv=prefill?.balances?.[a.id];
-      const bv=pv!==undefined?balV(pv):'';
-      const gv=pv!==undefined&&gainV(pv)?gainV(pv):'';
+      const bv=st.b[a.id]??'',gv=st.g[a.id]??'';
       const pb=prevRec?.balances?.[a.id];
-      const ph=pb!==undefined?'前回 '+balV(pb).toLocaleString():'残高';
       html+=`<div class="frow">
-        <div class="flabel">${a.name}${a.isInvestment?'<span class="lbadge lb-inv">投資</span>':''}</div>
-        ${a.isInvestment?`<input class="fgain" type="number" inputmode="numeric" placeholder="損益" id="g-${a.id}" value="${gv}">`:'<span style="width:85px"></span>'}
-        <input class="finput" type="number" inputmode="numeric" placeholder="${ph}" id="b-${a.id}" value="${bv}">
+        <div class="flabel"><div class="fname">${esc(a.name)}</div><div class="fsub tn" data-acc="${esc(a.id)}" data-prev="${pb!==undefined?balV(pb):''}"></div></div>
+        ${a.isInvestment?gainField(`id="g-${esc(a.id)}"`,gv):''}
+        <input class="finput" type="number" inputmode="numeric" placeholder="残高" id="b-${esc(a.id)}" value="${esc(String(bv))}">
       </div>`;
     });
     html+='</div>';
@@ -814,7 +984,7 @@ function buildFormBody(prefill){
   if(sbs.length){
     html+=`<div style="margin-bottom:16px"><div class="fs-title">個別株・銘柄</div>`;
     sbs.forEach(sb=>{
-      html+=`<div class="ss"><div class="ss-title"><span>${sb.label}</span><button class="btn-lnk" onclick="addSrow('${sb.id}')">＋ 銘柄追加</button></div><div id="srows-${sb.id}"></div></div>`;
+      html+=`<div class="ss"><div class="ss-title"><span>${esc(sb.label)}</span><button class="btn-lnk" onclick="addSrow('${sb.id}')">＋ 銘柄追加</button></div><div id="srows-${sb.id}"></div></div>`;
     });
     html+='</div>';
   }
@@ -826,58 +996,87 @@ function buildFormBody(prefill){
     const i=inputs.indexOf(e.target);
     if(i>=0&&i<inputs.length-1){e.preventDefault();inputs[i+1].focus();}
   };
-  // Prefill stocks from broker accounts
+  // 銘柄行: 渡された値のある銘柄に加えて、直近の記録にある銘柄も空欄で並べる
+  // （株を入れずに保存した記録を編集しても、銘柄欄が消えないようにする）
   const brokerIds=new Set(D.accounts.filter(a=>a._broker).map(a=>a.id));
-  const stockRec=prefill?null:[...sortedRecs()].reverse().find(r=>r.date!==editingDate&&r.balances&&Object.keys(r.balances).some(id=>brokerIds.has(id)));
+  const stockRef=refRecord(r=>Object.keys(r.balances).some(id=>brokerIds.has(id)));
+  const phOf=aid=>{const pv=stockRef?.balances?.[aid];return pv!==undefined?'前回 '+balV(pv).toLocaleString():'';};
   sbs.forEach(sb=>{
-    formStocks[sb.id]=[];
-    if(prefill){
+    const given=(st.stocks&&st.stocks[sb.id])||[];
+    const rows=[];
+    if(st.full){ // 下書きから: 行の並び・削除状態をそのまま復元
+      given.forEach(r=>rows.push({tid:++_tid,name:r.name,amount:r.amount,gain:r.gain,aid:r.aid,ph:r.aid?phOf(r.aid):''}));
+    }else{
+      const byAid={};given.forEach(r=>{if(r.aid)byAid[r.aid]=r;});
       D.accounts.filter(a=>a._broker===sb.id).forEach(a=>{
-        const pv=prefill.balances?.[a.id];
-        if(pv!==undefined)formStocks[sb.id].push({tid:++_tid,name:a.name,amount:balV(pv),gain:gainV(pv)||'',aid:a.id});
+        const r=byAid[a.id];
+        if(r)rows.push({tid:++_tid,name:a.name,amount:r.amount,gain:r.gain,aid:a.id,ph:phOf(a.id)});
+        else if(stockRef&&stockRef.balances[a.id]!==undefined)rows.push({tid:++_tid,name:a.name,amount:'',gain:'',aid:a.id,ph:phOf(a.id)});
       });
-    } else if(stockRec){
-      // 銘柄を含む最新記録の銘柄だけ名前を並べる（売却済みは出ない）。値は空欄で、空のまま保存した行は記録されない
-      D.accounts.filter(a=>a._broker===sb.id).forEach(a=>{
-        const pv=stockRec.balances?.[a.id];
-        if(pv!==undefined)formStocks[sb.id].push({tid:++_tid,name:a.name,amount:'',gain:'',aid:a.id,ph:'前回 '+balV(pv).toLocaleString()});
-      });
+      given.filter(r=>!r.aid).forEach(r=>rows.push({tid:++_tid,name:r.name,amount:r.amount,gain:r.gain}));
     }
+    formStocks[sb.id]=rows;
     renderSrows(sb.id);
   });
-  updateFormPreview();
+  updateRowDiffs();updateFormPreview();
 }
 function renderSrows(sid){
   const el=document.getElementById('srows-'+sid);if(!el)return;
   const rows=formStocks[sid]||[];
   if(!rows.length){el.innerHTML='<div style="font-size:12px;color:var(--muted);padding:4px 0">銘柄なし</div>';return;}
   el.innerHTML=rows.map(r=>`<div class="srow">
-    <input class="sname" type="text" placeholder="銘柄名" value="${r.name}" oninput="updS('${sid}',${r.tid},'name',this.value)">
-    <input class="fgain" type="number" inputmode="numeric" placeholder="損益" value="${r.gain??''}" oninput="updS('${sid}',${r.tid},'gain',this.value)">
-    <input class="finput" type="number" inputmode="numeric" placeholder="${r.ph||'評価額'}" value="${r.amount??''}" oninput="updS('${sid}',${r.tid},'amount',this.value);updateFormPreview()">
-    <button class="btn-del" onclick="rmSrow('${sid}',${r.tid})">×</button></div>`).join('');
+    ${r.aid?`<div class="slabel">${esc(r.name)}</div>`:`<input class="sname" type="text" placeholder="銘柄名" value="${esc(r.name||'')}" oninput="updS('${sid}',${r.tid},'name',this.value)">`}
+    ${gainField(`oninput="updS('${sid}',${r.tid},'gain',this.value)"`,r.gain)}
+    <input class="finput" type="number" inputmode="numeric" placeholder="${esc(r.ph||'評価額')}" value="${esc(String(r.amount??''))}" oninput="updS('${sid}',${r.tid},'amount',this.value)">
+    <button class="btn-del" onclick="rmSrow('${sid}',${r.tid})" aria-label="この行を外す">×</button></div>`).join('');
 }
-function addSrow(sid){if(!formStocks[sid])formStocks[sid]=[];formStocks[sid].push({tid:++_tid,name:'',amount:'',gain:''});renderSrows(sid);}
-function rmSrow(sid,tid){formStocks[sid]=formStocks[sid].filter(r=>r.tid!==tid);renderSrows(sid);}
+function addSrow(sid){if(!formStocks[sid])formStocks[sid]=[];formStocks[sid].push({tid:++_tid,name:'',amount:'',gain:''});renderSrows(sid);saveDraft();}
+function rmSrow(sid,tid){formStocks[sid]=formStocks[sid].filter(r=>r.tid!==tid);renderSrows(sid);updateFormPreview();saveDraft();}
 function updS(sid,tid,f,v){const r=formStocks[sid]?.find(r=>r.tid===tid);if(r)r[f]=v;}
 
+// 空欄だけを前回値で埋める（入力済みの値は上書きしない）
 function copyLastRecord(){
-  const recs=sortedRecs();
-  // most recent record with balances
-  const src=[...recs].reverse().find(r=>r.balances&&Object.keys(r.balances).length>0);
+  const src=refRecord();
   if(!src){toast('コピー元の記録がありません','err');return;}
-  buildFormBody(src);
-  toast(src.date+' の値をコピーしました');
+  const st=collectState(),ref=recToState(src);let n=0;
+  Object.keys(ref.b).forEach(id=>{
+    if(st.b[id]!==undefined)return;
+    st.b[id]=ref.b[id];if(ref.g[id]!==undefined&&st.g[id]===undefined)st.g[id]=ref.g[id];n++;
+  });
+  Object.keys(ref.stocks).forEach(sid=>{
+    const rows=st.stocks[sid]=st.stocks[sid]||[];
+    ref.stocks[sid].forEach(rr=>{
+      const cur=rows.find(r=>r.aid===rr.aid);
+      if(!cur){rows.push({...rr});n++;}
+      else if(cur.amount===''){cur.amount=rr.amount;if(cur.gain==='')cur.gain=rr.gain;n++;}
+    });
+  });
+  buildFormBody(st);saveDraft();
+  toast(n?`空欄${n}件に ${src.date} の値を入れました`:'空欄はありません');
 }
 
 function editRecord(date){
+  const d=lsGet(DRAFT_KEY);
+  if(d&&d.editingDate===date){nav('add');return;} // 同じ記録の編集途中ならそのまま再開
+  if(d&&stateHasContent(d)){
+    _confirmFn=()=>startEdit(date);
+    showModal(`<h3>入力中の下書きがあります</h3><p style="font-size:13px;color:var(--muted);margin-bottom:16px">${d.editingDate?esc(d.editingDate)+' の編集':'新しい記録'}の下書きが残っています。破棄して ${esc(date)} を編集しますか？</p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="btn" onclick="closeModal();nav('add')">下書きに戻る</button>
+        <button class="btn btn-danger" onclick="closeModal();_confirmFn&&_confirmFn()">破棄して編集</button>
+      </div>`);
+    return;
+  }
+  startEdit(date);
+}
+function startEdit(date){
   const rec=D.records.find(r=>r.date===date);if(!rec)return;
+  lsDel(DRAFT_KEY);
   nav('add');
   editingDate=date;
   document.getElementById('rec-date').value=date;
-  document.getElementById('ow-warn').style.display='';
-  document.getElementById('ow-warn').textContent='✎ '+date+' を編集中';
-  buildFormBody(rec);
+  buildFormBody(recToState(rec));
+  updateFormHeader();
 }
 function deleteRecord(date){
   showModal(`<h3>記録を削除</h3><p style="font-size:13px;color:var(--muted);margin-bottom:16px">${date} の記録を削除します。よろしいですか？</p>
@@ -888,11 +1087,12 @@ function deleteRecord(date){
 }
 function confirmDeleteRecord(date){
   D.records=D.records.filter(r=>r.date!==date);
+  const d=lsGet(DRAFT_KEY);if(d&&d.editingDate===date)lsDel(DRAFT_KEY);
   saveData();closeModal();renderRecs();toast('削除しました');
 }
 function updateFormPreview(){
   let total=0,inv=0;
-  const prevR=[...sortedRecs()].reverse().find(r=>r.date!==editingDate&&r.balances&&Object.keys(r.balances).length>0);
+  const prevR=refRecord();
   const pb=id=>{const v=prevR?.balances?.[id];return v===undefined?0:balV(v);};
   let prevSum=0;const filled=new Set();
   D.accounts.forEach(a=>{
@@ -906,47 +1106,99 @@ function updateFormPreview(){
     });
   });
   const missing=prevR?Object.keys(prevR.balances).filter(id=>!filled.has(id)).length:0;
-  const el=document.getElementById('form-preview-val');
+  const el=document.getElementById('form-preview-val'),sub=document.getElementById('form-preview-sub');
   if(!el)return;
-  if(total===0){el.textContent='—';return;}
-  const invPct=total?Math.round(inv/total*100):0;
-  let diffHtml='';
+  if(!filled.size&&total===0){el.textContent='—';if(sub)sub.textContent='';return;}
+  const parts=[];
   if(prevR){
     const df=total-prevSum;
-    diffHtml=` <span class="${df>=0?'up':'dn'}" style="font-size:12px">${missing?'入力分の':''}前回比 ${df>=0?'+':''}${Math.round(df).toLocaleString()}</span>`;
-    if(missing)diffHtml+=` <span style="color:var(--amber);font-size:11px">未入力${missing}件</span>`;
+    parts.push(`<span class="${df>=0?'up':'dn'}">${missing?'入力分の':''}前回比 ${df>=0?'+':''}${Math.round(df).toLocaleString()}</span>`);
+    if(missing)parts.push(`<span style="color:var(--amber)">未入力${missing}件</span>`);
   }
-  el.innerHTML=`${Math.round(total).toLocaleString()}円${diffHtml} <span style="color:var(--muted);font-weight:400;font-size:12px">（投資 ${invPct}%）</span>`;
+  parts.push('投資 '+(total?Math.round(inv/total*100):0)+'%');
+  el.textContent=Math.round(total).toLocaleString()+'円';
+  if(sub)sub.innerHTML=parts.join('　');
 }
-function saveRecord(){
+// 現在の口座一覧にないID（削除済み口座）の残高。編集・追記で消さないよう元記録から引き継ぐ
+function orphanPart(orig){
+  const out={balances:{},i:0};if(!orig||!orig.balances)return out;
+  let t=0,knownInv=0;
+  Object.entries(orig.balances).forEach(([id,b])=>{
+    const a=D.accounts.find(x=>x.id===id);
+    if(a){if(a.isInvestment)knownInv+=balV(b);}
+    else{out.balances[id]=b;t+=balV(b);}
+  });
+  out.i=Math.max(0,Math.min(t,(orig._snap?.i||0)-knownInv));
+  return out;
+}
+// mode: 同じ日付の記録が既にあるときの扱い。'merge'=入力した項目だけ更新 / 'replace'=置き換え
+function saveRecord(mode,force){
   const date=document.getElementById('rec-date').value;
   if(!date){toast('日付を入力してください','err');return;}
-  const balances={};let total=0,inv=0,hasData=false;
+  const form={};let hasData=false;
   D.accounts.forEach(a=>{
     if(a._broker)return; // stocks handled separately
     const bEl=document.getElementById('b-'+a.id);if(!bEl||bEl.value==='')return;
     const gEl=document.getElementById('g-'+a.id);
     const v=+bEl.value,g=gEl&&gEl.value!==''?+gEl.value:null;
-    balances[a.id]=g!==null?{a:v,g}:v;
-    total+=v;if(a.isInvestment)inv+=v;hasData=true;
+    form[a.id]=g!==null?{a:v,g}:v;hasData=true;
   });
+  const newAccs=[];
   (D.stockBrokers||[]).forEach(sb=>{
     (formStocks[sb.id]||[]).forEach(row=>{
-      if(!row.name||row.amount===''||row.amount===null)return;
-      const v=+row.amount,g=row.gain!==''&&row.gain!==null?+row.gain:null;
+      if(!row.name||row.amount===''||row.amount===null||row.amount===undefined)return;
+      const v=+row.amount,g=row.gain!==''&&row.gain!==null&&row.gain!==undefined?+row.gain:null;
       const nm=row.name.trim();
       // 同一ブローカー内に同名の銘柄が既にあれば、そのIDを使い回す（売却→放置→再購入でも別IDにしない）
       let aid=row.aid;
       if(!aid){
         const existing=D.accounts.find(a=>a._broker===sb.id&&a.name.trim()===nm);
-        aid = existing ? existing.id : `stk_${sb.id}_${nm.replace(/[^\w\u3040-\u9fff]/g,'')}`;
+        aid = existing ? existing.id : `stk_${sb.id}_${nm.replace(/[^\w぀-鿿]/g,'')}`;
       }
-      balances[aid]=g!==null?{a:v,g}:v;
-      total+=v;inv+=v;hasData=true;
-      if(!D.accounts.find(a=>a.id===aid))D.accounts.push({id:aid,name:nm,category:'証券',isInvestment:true,_broker:sb.id});
+      form[aid]=g!==null?{a:v,g}:v;hasData=true;
+      if(!D.accounts.find(a=>a.id===aid)&&!newAccs.find(a=>a.id===aid))newAccs.push({id:aid,name:nm,category:'証券',isInvestment:true,_broker:sb.id});
     });
   });
   if(!hasData){toast('残高を1つ以上入力してください','err');return;}
+  const target=D.records.find(r=>r.date===date);
+  const orig=editingDate?D.records.find(r=>r.date===editingDate):null;
+  if(target&&date!==editingDate&&mode!=='merge'&&mode!=='replace'){
+    showModal(`<h3>${esc(date)} の記録が既にあります</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px"><b>追記</b>: 今回入力した項目だけ更新し、ほかの項目は残します。<br><b>置き換え</b>: 既存の記録を捨てて、今回の入力だけにします。</p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="btn" onclick="closeModal()">キャンセル</button>
+        <button class="btn btn-danger" onclick="closeModal();saveRecord('replace')">置き換え</button>
+        <button class="btn btn-p" onclick="closeModal();saveRecord('merge')">追記</button>
+      </div>`);
+    return;
+  }
+  // 入力途中のまま記録にすると総資産が小さく記録されてグラフが崩れるので、未入力が半分を超えるときは確認する
+  if(!force&&mode!=='merge'){
+    const prevR=refRecord();
+    if(prevR){
+      const prevIds=Object.keys(prevR.balances),miss=prevIds.filter(id=>!(id in form)).length;
+      if(miss>prevIds.length/2){
+        _confirmFn=()=>saveRecord(mode,true);
+        showModal(`<h3>未入力が${miss}件あります</h3>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px">前回（${esc(prevR.date)}）は${prevIds.length}件を記録しています。このまま保存すると、総資産がその分少なく記録されます。<br>入力の途中なら保存は不要です。下書きは自動で残ります。</p>
+          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+            <button class="btn btn-p" onclick="closeModal()">入力に戻る</button>
+            <button class="btn" onclick="closeModal();_confirmFn&&_confirmFn()">このまま保存</button>
+          </div>`);
+        return;
+      }
+    }
+  }
+  newAccs.forEach(a=>D.accounts.push(a));
+  // 引き継ぐ残高: 追記なら既存記録の全項目、編集なら削除済み口座の分だけ
+  const carrySrc=mode==='merge'?target:orig;
+  const orphan=orphanPart(carrySrc);
+  const balances={...(mode==='merge'?target.balances:orphan.balances),...form};
+  let total=0,inv=orphan.i;
+  Object.entries(balances).forEach(([id,b])=>{
+    const a=D.accounts.find(x=>x.id===id);
+    total+=balV(b);if(a&&a.isInvestment)inv+=balV(b);
+  });
   const rec={date,balances,_snap:{t:total,i:inv}};
   // If editing and date changed, remove old
   if(editingDate&&editingDate!==date)D.records=D.records.filter(r=>r.date!==editingDate);
@@ -954,35 +1206,53 @@ function saveRecord(){
   if(idx>=0)D.records[idx]=rec;else D.records.push(rec);
   D.records.sort((a,b)=>a.date>b.date?1:-1);
   saveData();
-  toast(editingDate?'更新しました ✓':'保存しました ✓');
-  editingDate=null;
-  clearForm();
+  toast(editingDate?'更新しました ✓':mode==='merge'?'追記しました ✓':'保存しました ✓');
+  resetForm();
 }
 function clearForm(){
-  D.accounts.forEach(a=>{const b=document.getElementById('b-'+a.id),g=document.getElementById('g-'+a.id);if(b)b.value='';if(g)g.value='';});
-  document.getElementById('ow-warn').style.display='none';
-  editingDate=null;
-  buildFormBody();
+  if(formDirty(collectState()))confirmModal('入力を破棄',(editingDate?esc(editingDate)+' の編集内容':'入力中の内容')+'を破棄します。よろしいですか？','破棄する',resetForm,true);
+  else resetForm();
 }
+function resetForm(){lsDel(DRAFT_KEY);editingDate=null;renderForm();}
 
 // ===== ANALYZE =====
 function renderCCPage(){
-  document.getElementById('cc-month').value=new Date().toISOString().slice(0,7);
+  const d=lsGet(CC_DRAFT_KEY);
+  document.getElementById('cc-month').value=(d&&d.month)||todayStr().slice(0,7);
   renderCCForm();
   renderCCMonthList();
 }
 function renderCCForm(){
   const month=document.getElementById('cc-month').value;
   const saved=(D.monthlyCC||{})[month]||{};
+  const d=lsGet(CC_DRAFT_KEY);
+  const draft=d&&d.month===month&&d.vals?d.vals:null; // この月の未保存入力があれば復元
+  const prevM=Object.keys(D.monthlyCC||{}).filter(m=>m<month).sort().pop();
   let html='';
   (D.creditCards||[]).forEach(card=>{
-    const v=saved[card.id]||'';
-    html+=`<div class="frow"><div class="flabel">${card.name}</div><input class="finput" type="number" inputmode="numeric" placeholder="引き落とし額" id="ccm-${card.id}" value="${v}" oninput="updateCCPreview()"></div>`;
+    const v=draft?(draft[card.id]??''):(saved[card.id]??'');
+    const pv=prevM?(D.monthlyCC[prevM]||{})[card.id]:undefined;
+    html+=`<div class="frow"><div class="flabel"><div class="fname">${esc(card.name)}</div><div class="fsub tn">${pv!=null?esc(prevM)+' '+(+pv).toLocaleString():''}</div></div><input class="finput" type="number" inputmode="numeric" placeholder="金額" id="ccm-${card.id}" value="${esc(String(v))}" oninput="updateCCPreview();saveCCDraft()"></div>`;
   });
   if(!(D.creditCards||[]).length)html='<p class="hint">設定でクレジットカードを追加してください。</p>';
   document.getElementById('cc-form-body').innerHTML=html;
+  setCCDraftNote(draft?d.ts:0);
   updateCCPreview();
 }
+function saveCCDraft(){
+  const month=document.getElementById('cc-month').value,saved=(D.monthlyCC||{})[month]||{},vals={};
+  (D.creditCards||[]).forEach(c=>{const el=document.getElementById('ccm-'+c.id);if(el&&el.value!=='')vals[c.id]=el.value;});
+  const sig=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,+o[k]]));
+  if(month&&sig(vals)!==sig(saved)){const ts=Date.now();lsSet(CC_DRAFT_KEY,{month,vals,ts});setCCDraftNote(ts);}
+  else{lsDel(CC_DRAFT_KEY);setCCDraftNote(0);}
+}
+function setCCDraftNote(ts){
+  const n=document.getElementById('cc-draft-note');if(!n)return;
+  if(!ts){n.style.display='none';return;}
+  n.style.display='';
+  n.innerHTML=`<span>未保存の入力を自動保存しました（${fmtTs(ts)}）</span><button class="btn-lnk" onclick="resetCCForm()">破棄</button>`;
+}
+function resetCCForm(){lsDel(CC_DRAFT_KEY);renderCCForm();}
 function updateCCPreview(){
   let t=0;
   (D.creditCards||[]).forEach(card=>{const el=document.getElementById('ccm-'+card.id);if(el&&el.value!=='')t+=+el.value;});
@@ -1026,13 +1296,14 @@ function copyPrevCCMonth(){
   const months=Object.keys(D.monthlyCC||{}).filter(m=>m<month).sort();
   const src=months[months.length-1];
   if(!src){toast('コピー元の月がありません','err');return;}
+  let n=0;
   (D.creditCards||[]).forEach(card=>{
-    const el=document.getElementById('ccm-'+card.id);if(!el)return;
+    const el=document.getElementById('ccm-'+card.id);if(!el||el.value!=='')return; // 入力済みは上書きしない
     const v=(D.monthlyCC[src]||{})[card.id];
-    el.value=v!=null?v:'';
+    if(v!=null){el.value=v;n++;}
   });
-  updateCCPreview();
-  toast(src+' の値をコピーしました（保存はまだ）');
+  updateCCPreview();saveCCDraft();
+  toast(n?`空欄${n}件に ${src} の値を入れました（保存はまだ）`:'空欄はありません');
 }
 function setCCBank(id,bank){
   const c=(D.creditCards||[]).find(x=>x.id===id);if(!c)return;
@@ -1050,6 +1321,7 @@ function saveCCMonth(){
   if(Object.keys(obj).length)D.monthlyCC[month]=obj;
   else delete D.monthlyCC[month];
   saveData();
+  lsDel(CC_DRAFT_KEY);setCCDraftNote(0);
   toast(month+' の引き落としを保存しました ✓');
   renderCCMonthList();
 }
@@ -1258,20 +1530,29 @@ function addAccount(){
   saveData();renderCfg();document.getElementById('new-name').value='';document.getElementById('new-inv').checked=false;
   toast(name+' を追加しました');
 }
-function delAccount(id){D.accounts=D.accounts.filter(a=>a.id!==id);saveData();renderCfg();toast('削除しました');}
+function delAccount(id){
+  const a=D.accounts.find(x=>x.id===id);if(!a)return;
+  confirmModal('口座を削除',`「${esc(a.name)}」を一覧から削除します。過去の記録の金額は残ります。`,'削除する',()=>{D.accounts=D.accounts.filter(a=>a.id!==id);saveData();renderCfg();toast('削除しました');},true);
+}
 function addBroker(){
   const name=document.getElementById('new-broker-name').value.trim();
   if(!name){toast('証券会社名を入力してください','err');return;}
   if(!D.stockBrokers)D.stockBrokers=[];
   D.stockBrokers.push({id:'sb_'+Date.now(),label:name});saveData();renderCfg();toast(name+' を追加しました');
 }
-function delBroker(id){D.stockBrokers=(D.stockBrokers||[]).filter(s=>s.id!==id);saveData();renderCfg();toast('削除しました');}
+function delBroker(id){
+  const s=(D.stockBrokers||[]).find(x=>x.id===id);if(!s)return;
+  confirmModal('ブローカーを削除',`「${esc(s.label)}」を削除します。記録追加の画面からこの証券会社の銘柄欄がなくなります。`,'削除する',()=>{D.stockBrokers=(D.stockBrokers||[]).filter(s=>s.id!==id);saveData();renderCfg();toast('削除しました');},true);
+}
 function addCC(){
   const name=document.getElementById('new-cc').value.trim();
   if(!name){toast('カード名を入力してください','err');return;}
   D.creditCards.push({id:'cc_'+Date.now(),name});saveData();renderCfg();document.getElementById('new-cc').value='';toast(name+' を追加しました');
 }
-function delCC(id){D.creditCards=D.creditCards.filter(c=>c.id!==id);saveData();renderCfg();toast('削除しました');}
+function delCC(id){
+  const c=(D.creditCards||[]).find(x=>x.id===id);if(!c)return;
+  confirmModal('カードを削除',`「${esc(c.name)}」を削除します。入力済みの引き落とし額は残ります。`,'削除する',()=>{D.creditCards=D.creditCards.filter(c=>c.id!==id);saveData();renderCfg();toast('削除しました');},true);
+}
 function exportCSV(){
   const recs=sortedRecs();
   const accs=D.accounts.slice();
@@ -1283,19 +1564,19 @@ function exportCSV(){
   const csv='\uFEFF'+[head,...rows].map(row=>row.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
   const blob=new Blob([csv],{type:'text/csv'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='assets_records_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  a.download='assets_records_'+todayStr()+'.csv';a.click();
   toast('CSVを書き出しました（Excel/pandasでどうぞ）');
 }
 function exportData(){
   const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='assets_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  a.download='assets_'+todayStr()+'.json';a.click();
   toast('エクスポートしました');
 }
 function applyImport(d){
   if(!d||!Array.isArray(d.accounts)||!Array.isArray(d.records)){toast('資産データのJSONではありません','err');return false;}
   localStorage.setItem(KEY+'_backup',JSON.stringify(D)); // 直前データを退避
-  D=d;
+  D=d;lsDel(DRAFT_KEY);lsDel(CC_DRAFT_KEY);
   if(!D.creditCards)D.creditCards=[];
   if(!D.monthlyCC)D.monthlyCC={};
   saveData();renderAll();nav('dash');toast('インポートしました（直前データはバックアップ済み）');
@@ -1331,15 +1612,15 @@ function selectCopyTA(){
 }
 async function exportShare(){
   try{
-    const file=new File([dataJSON()],'assets_'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
+    const file=new File([dataJSON()],'assets_'+todayStr()+'.json',{type:'application/json'});
     await navigator.share({files:[file],title:'資産データ'});
   }catch(e){
-    if(e&&e.name!=='AbortError')toast('この環境では共有できません。「📋 コピー」を使ってください','err');
+    if(e&&e.name!=='AbortError')toast('この環境では共有できません。「コピー」を使ってください','err');
   }
 }
 function importPasteModal(){
   showModal(`<h3>JSONを貼り付けてインポート</h3>
-    <p class="hint" style="margin-bottom:8px">別端末で「📋 コピー」した内容、またはエクスポートJSONの中身を貼り付けてください。現在のデータは自動でバックアップされます。</p>
+    <p class="hint" style="margin-bottom:8px">別端末で書き出し「コピー」した内容、またはエクスポートJSONの中身を貼り付けてください。現在のデータは自動でバックアップされます。</p>
     <textarea id="imp-ta" placeholder='{"accounts": ...}' style="width:100%;height:220px;font-size:11px;font-family:monospace;border:1px solid var(--bdr);border-radius:var(--rs);background:var(--bg);color:var(--txt);padding:8px"></textarea>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
       <button class="btn" onclick="closeModal()">キャンセル</button>
@@ -1358,7 +1639,7 @@ function resetData(){
       <button class="btn btn-danger" onclick="confirmReset()">リセットする</button>
     </div>`);
 }
-function confirmReset(){D=JSON.parse(JSON.stringify(SEED));saveData();closeModal();renderAll();nav('dash');toast('リセットしました');}
+function confirmReset(){D=JSON.parse(JSON.stringify(SEED));lsDel(DRAFT_KEY);lsDel(CC_DRAFT_KEY);saveData();closeModal();renderAll();nav('dash');toast('リセットしました');}
 
 // ===== MODAL =====
 function showModal(html){document.getElementById('modal-root').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;}
@@ -1373,7 +1654,7 @@ function toast(msg,type='ok'){
 
 // ===== UPDATE CHECK =====
 // ホーム画面アプリはHTMLを強くキャッシュするため、公開中のHTMLとバージョンを比較して更新を促す
-const APP_VERSION='2026.10.09-2';
+const APP_VERSION='2026.11.12-1';
 let _remoteVer=null,_lastCheck=0;
 async function checkUpdate(manual){
   if(!/^https?:$/.test(location.protocol)){if(manual)toast('ローカルファイルでは確認できません','err');return;}
