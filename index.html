@@ -16,9 +16,10 @@
 @media(prefers-color-scheme:dark){:root{--bg:#111110;--surf:#1c1c1a;--surf2:#242422;--bdr:#2c2c29;--txt:#eeecea;--muted:#888884}}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.5;min-height:100vh;padding-bottom:70px}
-.nav{background:var(--surf);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 12px;position:sticky;top:0;z-index:50;overflow-x:auto;white-space:nowrap}
+.nav{background:var(--surf);box-shadow:inset 0 -1px 0 var(--bdr);display:flex;align-items:center;padding:0 12px;position:sticky;top:0;z-index:50;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;white-space:nowrap}
+.nav::-webkit-scrollbar,.ctabs::-webkit-scrollbar{display:none}
 .brand{font-size:14px;font-weight:600;padding:13px 8px 13px 0;white-space:nowrap}
-.nbtn{padding:13px 9px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;touch-action:manipulation}
+.nbtn{padding:13px 9px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;touch-action:manipulation}
 .nbtn.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
 .page{display:none;padding:14px;max-width:880px;margin:0 auto}
 .page.on{display:block}
@@ -31,8 +32,8 @@ body{font-family:-apple-system,'Helvetica Neue',sans-serif;background:var(--bg);
 .met-s{font-size:11px;color:var(--muted);margin-top:2px}
 .up{color:var(--grn)}.dn{color:var(--red)}
 .chart-wrap{position:relative;width:100%}
-.ctabs{display:flex;gap:0;margin-bottom:10px;border-bottom:1px solid var(--bdr);overflow-x:auto}
-.ctab{padding:8px 12px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;touch-action:manipulation}
+.ctabs{display:flex;gap:0;margin-bottom:10px;box-shadow:inset 0 -1px 0 var(--bdr);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
+.ctab{flex-shrink:0;padding:8px 12px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;touch-action:pan-x}
 .ctab.on{color:var(--accent);border-bottom-color:var(--accent)}
 .rpills{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .rpill{padding:4px 13px;font-size:12px;border:1px solid var(--bdr);border-radius:99px;background:none;cursor:pointer;color:var(--muted);touch-action:manipulation}
@@ -124,6 +125,32 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
 .alloc-leg-item{display:flex;align-items:center;gap:5px}
 .gain-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:13px}
 .gain-row:last-child{border-bottom:none}
+.mv-head{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.mv-head h3{flex:1;font-size:13px;font-weight:500;color:var(--muted)}
+.mv-nav{width:30px;height:28px;border:1px solid var(--bdr);border-radius:var(--rs);background:none;color:var(--txt);font-size:15px;line-height:1;cursor:pointer;touch-action:manipulation}
+.mv-nav:disabled{opacity:.3;cursor:default}
+.mv-total{font-size:22px;font-weight:600;line-height:1.3}
+.mv-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+.mv-split>div{background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:7px 10px}
+.mv-split .l{font-size:11px;color:var(--muted)}
+.mv-split .v{font-size:15px;font-weight:600}
+.mv-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bdr);font-size:13px}
+.mv-row:last-of-type{border-bottom:none}
+.mv-name{flex:1;min-width:0;display:flex;align-items:center}
+.mv-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-tag{flex-shrink:0;font-size:10px;color:var(--muted);border:1px solid var(--bdr);border-radius:99px;padding:0 6px;margin-left:5px;white-space:nowrap}
+.mv-bar{position:relative;flex:0 0 72px;height:10px}
+.mv-bar::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--bdr)}
+.mv-bar i{position:absolute;top:0;bottom:0;border-radius:2px}
+.mv-bar i.p{left:50%;background:var(--grn)}.mv-bar i.n{right:50%;background:var(--red)}
+.mv-val{flex:0 0 68px;text-align:right;font-size:12.5px}
+.sim-row{margin-bottom:10px}
+.sim-row label{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)}
+.sim-row label b{font-size:15px;font-weight:600;color:var(--txt)}
+.sim-row input[type=range]{display:block;width:100%;margin:4px 0 0;accent-color:var(--accent);touch-action:pan-x}
+.sim-out{background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:10px 12px;margin:4px 0 12px}
+.sim-out .big{font-size:22px;font-weight:600;line-height:1.3}
+.sim-out .sub{font-size:12px;color:var(--muted)}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}
 .modal{background:var(--surf);border-radius:var(--r);padding:18px;max-width:420px;width:100%;max-height:86vh;overflow-y:auto}
 .modal h3{font-size:15px;margin-bottom:14px}
@@ -209,6 +236,7 @@ input[type="date"],input[type="month"]{padding:7px 10px;border:1px solid var(--b
     <div class="leg" id="chart-leg"></div>
     <div class="chart-wrap" style="height:280px"><canvas id="c-main"></canvas></div>
   </div>
+  <div id="moves-card"></div>
 </div>
 
 <div id="p-recs" class="page">
@@ -470,6 +498,144 @@ function clearGoal(){
   saveData();document.getElementById('goal-input').value='';toast('目標を解除しました');
 }
 
+// ===== 前回からの動き（どの口座が増減したか） =====
+let moveOff=0,moveAll=false;
+const fmtSg=v=>{const a=Math.abs(Math.round(v)),s=v>0?'+':v<0?'-':'±';return s+(a>=1e6?Math.round(a/1e4).toLocaleString()+'万':a>=1e4?(a/1e4).toFixed(1)+'万':a.toLocaleString()+'円');};
+function calcMoves(prev,cur){
+  const ids=new Set([...Object.keys(prev.balances),...Object.keys(cur.balances)]);
+  const rows=[];let total=0,market=0,hasGain=false;
+  ids.forEach(id=>{
+    const a=D.accounts.find(x=>x.id===id),pb=prev.balances[id],cb=cur.balances[id];
+    const d=(cb===undefined?0:balV(cb))-(pb===undefined?0:balV(pb));
+    total+=d;
+    // 値動き＝含み損益の変化。今回・前回とも損益を記録している口座だけ数える（新規購入は前回の損益を0とみなす）。
+    // 今回の記録にない口座（全部売却など）は数えない: 確定した損益は現金に移っているため。
+    // 一部売却（元本＝評価額−損益 が減った）のときは、前回の損益のうち「残した分」だけを基準にする。
+    // 取得単価は売っても変わらない（平均単価方式）前提で、残した割合＝元本の比とみなす
+    if(cb!==undefined&&typeof cb==='object'&&(pb===undefined||typeof pb==='object')){
+      let base=0;
+      if(pb!==undefined){
+        const pp=balV(pb)-gainV(pb),pc=balV(cb)-gainV(cb);
+        base=gainV(pb)*(pp>0&&pc<pp?Math.max(0,pc)/pp:1);
+      }
+      market+=gainV(cb)-base;hasGain=true;
+    }
+    if(d!==0)rows.push({name:a?a.name:id,d,tag:cb===undefined?'記録なし':pb===undefined?'新規':''});
+  });
+  rows.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+  market=Math.round(market);
+  return {rows,total,market,other:total-market,hasGain};
+}
+function renderMoves(){
+  const el=document.getElementById('moves-card');if(!el)return;
+  const wr=sortedRecs().filter(r=>r.balances&&Object.keys(r.balances).length>0);
+  if(wr.length<2){el.innerHTML='';return;}
+  moveOff=Math.max(0,Math.min(moveOff,wr.length-2));
+  const cur=wr[wr.length-1-moveOff],prev=wr[wr.length-2-moveOff];
+  const m=calcMoves(prev,cur);
+  const max=Math.max(1,...m.rows.map(r=>Math.abs(r.d)));
+  const N=6,shown=moveAll?m.rows:m.rows.slice(0,N);
+  const cls=v=>v>0?'up':v<0?'dn':'';
+  const split=m.hasGain?`<div class="mv-split">
+      <div><div class="l">投資の値動き</div><div class="v tn ${cls(m.market)}">${fmtSg(m.market)}</div></div>
+      <div><div class="l">入出金・収支ほか</div><div class="v tn ${cls(m.other)}">${fmtSg(m.other)}</div></div>
+    </div>
+    <p class="hint" style="margin-bottom:6px">値動きは含み損益の変化からの目安。売却で確定した利益は「入出金・収支ほか」に入る。</p>`:'';
+  el.innerHTML=`<div class="card">
+    <div class="mv-head"><h3>前回からの動き</h3>
+      <button class="mv-nav" onclick="stepMoves(1)" aria-label="ひとつ前の記録へ"${moveOff>=wr.length-2?' disabled':''}>‹</button>
+      <button class="mv-nav" onclick="stepMoves(-1)" aria-label="ひとつ後の記録へ"${moveOff<=0?' disabled':''}>›</button>
+    </div>
+    <div class="mv-total tn ${cls(m.total)}">${fmtSg(m.total)}</div>
+    <div class="met-s" style="margin-top:0">${esc(prev.date)} → ${esc(cur.date)}</div>
+    ${split}
+    ${shown.map(r=>`<div class="mv-row"><span class="mv-name"><span class="mv-nm">${esc(r.name)}</span>${r.tag?`<span class="mv-tag">${r.tag}</span>`:''}</span><span class="mv-bar"><i class="${r.d>0?'p':'n'}" style="width:${(Math.abs(r.d)/max*50).toFixed(1)}%"></i></span><span class="mv-val tn ${cls(r.d)}">${fmtSg(r.d)}</span></div>`).join('')||'<p class="hint" style="margin:8px 0 0">変化した口座はありません。</p>'}
+    ${m.rows.length>N?`<button class="btn-lnk" style="margin-top:8px" onclick="moveAll=!moveAll;renderMoves()">${moveAll?'上位だけ表示':`すべて表示（${m.rows.length}件）`}</button>`:''}
+  </div>`;
+}
+function stepMoves(d){moveOff+=d;renderMoves();}
+
+// ===== 積立シミュレーター =====
+// モデル（こちらで置いた仮定）: 積立は全額を投資に回す / 投資分だけが年利rで増える（月複利） / 流動資金は横ばい / 税・手数料なし
+const SIM_KEY=KEY+'_sim';
+let chartSim=null;
+function simParams(){
+  const p=lsGet(SIM_KEY)||{};
+  const n=(v,d,lo,hi)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;};
+  return {c:n(p.c,30000,0,300000),r:n(p.r,5,0,10),y:n(p.y,20,1,40)};
+}
+// months ヶ月後までの毎月の値を返す。series[t] = {total, principal(今の資産+積立累計), gain(運用益)}
+function simSeries(inv0,liq0,c,ratePct,months){
+  const m=Math.pow(1+ratePct/100,1/12)-1; // 年利をちょうどr%にする月利
+  const out=[];let inv=inv0;
+  for(let t=0;t<=months;t++){
+    if(t>0)inv=inv*(1+m)+c; // 月末に積み立てる
+    const principal=inv0+liq0+c*t;
+    out.push({total:liq0+inv,principal,gain:liq0+inv-principal});
+  }
+  return out;
+}
+function simCardHTML(){
+  const p=simParams();
+  return `<div class="card">
+    <div class="sec-h"><h3>積立シミュレーター</h3></div>
+    <p class="hint">スライダーを動かすと将来の資産を試算します。年利は仮定で、実際の成績を保証するものではありません。</p>
+    <div class="sim-row"><label>毎月の積立<b class="tn" id="sim-c-v"></b></label><input type="range" id="sim-c" min="0" max="300000" step="5000" value="${p.c}" oninput="updateSim()"></div>
+    <div class="sim-row"><label>想定年利<b class="tn" id="sim-r-v"></b></label><input type="range" id="sim-r" min="0" max="10" step="0.5" value="${p.r}" oninput="updateSim()"></div>
+    <div class="sim-row"><label>期間<b class="tn" id="sim-y-v"></b></label><input type="range" id="sim-y" min="1" max="40" step="1" value="${p.y}" oninput="updateSim()"></div>
+    <div class="sim-out" id="sim-out"></div>
+    <div class="chart-wrap" style="height:220px"><canvas id="c-sim"></canvas></div>
+    <p class="hint" style="margin:10px 0 0">前提: 積立は全額を投資に回す／増えるのは投資分だけ（月複利）／流動資金は今のまま／税・手数料は考慮しない。</p>
+  </div>`;
+}
+function updateSim(){
+  const g=id=>document.getElementById(id);
+  if(!g('sim-c'))return;
+  const recs=sortedRecs();if(!recs.length)return;
+  const last=recs[recs.length-1],lt=getTotals(last);
+  const c=+g('sim-c').value,r=+g('sim-r').value,y=+g('sim-y').value;
+  lsSet(SIM_KEY,{c,r,y});
+  g('sim-c-v').textContent=c.toLocaleString()+'円';
+  g('sim-r-v').textContent=r.toFixed(1)+'%';
+  g('sim-y-v').textContent=y+'年';
+  const ser=simSeries(lt.inv,lt.liquid,c,r,y*12),end=ser[ser.length-1];
+  const goal=D.settings?.goal;
+  let goalLine='';
+  if(goal){
+    if(lt.total>=goal)goalLine='目標 '+fmt(goal)+' は達成済み';
+    else{
+      const far=simSeries(lt.inv,lt.liquid,c,r,600),t=far.findIndex(s=>s.total>=goal);
+      if(t<0)goalLine='目標 '+fmt(goal)+' は50年以内に届かない';
+      else{const d=new Date(last.date);d.setMonth(d.getMonth()+t);goalLine=`目標 ${fmt(goal)} まで 約${Math.floor(t/12)?Math.floor(t/12)+'年':''}${t%12?t%12+'ヶ月':''}（${d.getFullYear()}-${pad2(d.getMonth()+1)}頃）`;}
+    }
+  }
+  g('sim-out').innerHTML=`<div class="sub">${y}年後の総資産</div>
+    <div class="big tn">${Math.round(end.total).toLocaleString()}円</div>
+    <div class="sub tn">今の資産 ${fmt(lt.total)} ＋ 積立 ${fmt(c*y*12)} ＋ 運用益 <span class="${end.gain>0?'up':''}">${fmt(end.gain)}</span></div>
+    ${goalLine?`<div class="sub" style="margin-top:4px">${goalLine}</div>`:''}`;
+  // グラフは1年ごとの点
+  const y0=new Date(last.date).getFullYear();
+  const labels=[],dp=[],dg=[];
+  for(let k=0;k<=y;k++){const s=ser[k*12];labels.push(k===0?'今':String(y0+k));dp.push(Math.round(s.principal));dg.push(Math.round(s.gain));}
+  const sc=end.total>=1e8?{div:1e8,suf:'億',dec:1}:{div:1e4,suf:'万',dec:0};
+  if(chartSim&&chartSim.canvas!==g('c-sim')){chartSim.destroy();chartSim=null;}
+  if(!chartSim){
+    chartSim=new Chart(g('c-sim'),{type:'line',data:{labels,datasets:[
+      {label:'今の資産＋積立',data:dp,borderColor:'#3b6ff5',backgroundColor:'#3b6ff555',fill:true,tension:.2,pointRadius:0,stack:'s'},
+      {label:'運用益',data:dg,borderColor:'#179466',backgroundColor:'#17946655',fill:true,tension:.2,pointRadius:0,stack:'s'}
+    ]},options:{
+      responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:true,labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{}}},
+      scales:{y:{stacked:true,beginAtZero:true,ticks:{},grid:{color:'rgba(128,128,128,0.07)'}},x:{ticks:{autoSkip:true,maxTicksLimit:8,font:{size:11}}}}
+    }});
+  }else{
+    chartSim.data.labels=labels;chartSim.data.datasets[0].data=dp;chartSim.data.datasets[1].data=dg;
+  }
+  chartSim.options.scales.y.ticks.callback=scaleTick(sc);
+  chartSim.options.plugins.tooltip.callbacks.label=c2=>c2.dataset.label+': '+scaleVal(sc,c2.raw);
+  chartSim.update('none');
+}
+
 // ===== NAV =====
 function nav(id){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
@@ -486,6 +652,9 @@ function setPreset(p,el){
   aPreset=p;
   document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('on'));
   el.classList.add('on');
+  // 選んだタブが端で切れないよう、列の中だけを横スクロールして中央に寄せる
+  const tb=el.parentElement;
+  if(tb&&tb.scrollTo)tb.scrollTo({left:el.offsetLeft-(tb.clientWidth-el.offsetWidth)/2,behavior:'smooth'});
   document.getElementById('custom-panel').style.display=p==='custom'?'block':'none';
   document.getElementById('cc-panel').style.display=p==='cc'?'block':'none';
   if(p==='custom')buildPicker();
@@ -555,6 +724,7 @@ function renderDash(){
     document.getElementById('goal-card').innerHTML='<div class="card"><p class="hint">まだ記録がありません。「記録追加」から入力するか、「設定 → 取り込み → 貼り付け」で既存データを取り込んでください。</p></div>';
     if(chartMain){chartMain.destroy();chartMain=null;}
     document.getElementById('chart-leg').innerHTML='';
+    document.getElementById('moves-card').innerHTML='';
     return;
   }
   const last=recs[recs.length-1],prev=recs[recs.length-2]||recs[recs.length-1],first=recs[0];
@@ -572,6 +742,7 @@ function renderDash(){
     <div class="met"><div class="met-l">累計増加</div><div class="met-v tn ${cum>=0?'up':'dn'}">${cum>=0?'+':''}${fmt(cum)}</div><div class="met-s">${first.date}〜</div></div>`;
   renderGoalCard(lt.total,recs);
   renderCharts();
+  renderMoves();
 }
 function renderCharts(){
   const recs=filterRecs(sortedRecs());
@@ -1437,12 +1608,14 @@ function renderAnalyze(){
       <div class="gain-row"><span>記録数</span><span class="tn">${recs.length}件</span></div>
     </div>
     ${projCard}
+    ${simCardHTML()}
     ${ccCard}
     <div class="card">
       <div class="sec-h"><h3>資産構成の推移</h3></div>
       <div class="chart-wrap" style="height:240px"><canvas id="c-alloc"></canvas></div>
     </div>`;
 
+  updateSim();
   // 予測チャート
   const cp=document.getElementById('c-proj');
   if(cp){
@@ -1654,7 +1827,7 @@ function toast(msg,type='ok'){
 
 // ===== UPDATE CHECK =====
 // ホーム画面アプリはHTMLを強くキャッシュするため、公開中のHTMLとバージョンを比較して更新を促す
-const APP_VERSION='2026.11.12-1';
+const APP_VERSION='2026.12.12-1';
 let _remoteVer=null,_lastCheck=0;
 async function checkUpdate(manual){
   if(!/^https?:$/.test(location.protocol)){if(manual)toast('ローカルファイルでは確認できません','err');return;}
